@@ -1,6 +1,6 @@
 # BUBBY
 
-BUBBY is a local learning and family-supervision prototype for ages 5 to 12. It uses the original animated `BUBBY.glb` character.
+BUBBY is a local learning and family-supervision prototype for ages 5 to 12. Its 3D companion uses `BUBBY MODEL.glb`.
 
 ## Run the demo on Windows
 

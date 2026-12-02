@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 export async function companion(el,settings){
- const r=new T.WebGLRenderer({alpha:true,antialias:true});const {scene:model,animations}=await new GLTFLoader().loadAsync('/assets/BUBBY.glb');
+ const r=new T.WebGLRenderer({alpha:true,antialias:true});const {scene:model,animations}=await new GLTFLoader().loadAsync('/assets/BUBBY%20MODEL.glb');
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(28,1,.01,100);scene.add(model,new T.HemisphereLight(0xfff9e3,0xb4c6bc,2.2));const sun=new T.DirectionalLight(0xfff1d1,2);sun.position.set(-3,5,4);scene.add(sun);
  const body=model.getObjectByName('Body')||model,box=new T.Box3().setFromObject(body),center=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3());camera.position.set(center.x,center.y+.05,center.z+size.y*2.25);camera.lookAt(center);
  const mixer=new T.AnimationMixer(model),clips=new Map(animations.map(c=>[c.name,mixer.clipAction(c)]));let action;

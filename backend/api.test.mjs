@@ -60,7 +60,7 @@ test('HTTP contract, isolation, offline acknowledgement, grants and private aggr
   await post('rules',{...rule,downtimeEnd:'27:00'},400);
   await post('use',{...windows,minutes:-1},400);
   assert.equal((await post('reset')).state.extensions.length,0);
-  for(const route of ['/assets/BUBBY.glb','/vendor/three/build/three.module.js']){
+  for(const route of ['/assets/BUBBY%20MODEL.glb','/assets/BUBBY.glb','/vendor/three/build/three.module.js']){
     assert.equal((await fetch(base+route,{method:'HEAD'})).status,200);
   }
   assert.equal((await fetch(base+'/backend/model.mjs')).status,404);
