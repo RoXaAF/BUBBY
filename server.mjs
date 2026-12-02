@@ -41,17 +41,14 @@ export function createServer({file=process.env.BUBBY_STATE_FILE??path.join(homed
         return json(200,{state:next,...extra});
       }
       if(!['GET','HEAD'].includes(req.method))return json(405,{error:'Method unsupported'});
-      const pathname=decodeURIComponent(url.pathname);
-      let filename;
-      if(pathname==='/assets/BUBBY.glb')filename=path.join(root,'BUBBY.glb');
-      else{
-        const vendor=pathname.startsWith('/vendor/three/');
-        const base=vendor?path.join(root,'node_modules/three'):publicDir;
-        const rel=vendor?pathname.slice(14):pathname.slice(1)||'index.html';
-        check(!/[\\:\x00]/.test(rel)&&!rel.split('/').includes('..'),'Invalid path');
-        filename=path.resolve(base,rel);
-        check(filename.startsWith(path.resolve(base)+path.sep),'Invalid path');
-      }
+      const requestedPath=decodeURIComponent(url.pathname);
+      const pathname=requestedPath==='/assets/BUBBY.glb'?'/assets/BUBBY MODEL.glb':requestedPath;
+      const vendor=pathname.startsWith('/vendor/three/');
+      const base=vendor?path.join(root,'node_modules/three'):publicDir;
+      const rel=vendor?pathname.slice(14):pathname.slice(1)||'index.html';
+      check(!/[\\:\x00]/.test(rel)&&!rel.split('/').includes('..'),'Invalid path');
+      const filename=path.resolve(base,rel);
+      check(filename.startsWith(path.resolve(base)+path.sep),'Invalid path');
       const stat=fs.statSync(filename,{throwIfNoEntry:false});
       if(!stat?.isFile())return json(404,{error:'File unavailable'});
       res.writeHead(200,{'Content-Type':mime[path.extname(filename)]??'application/octet-stream','Content-Length':stat.size,'X-Content-Type-Options':'nosniff'});

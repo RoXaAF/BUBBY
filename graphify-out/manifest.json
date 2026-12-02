@@ -1,0 +1,170 @@
+{
+  "android/build-apk.ps1": {
+    "mtime": 1796185013.0,
+    "seen": 1796209308.1441512,
+    "ast_hash": "11d681b2b6f15233a26c3a8bc2e54eb2",
+    "semantic_hash": "11d681b2b6f15233a26c3a8bc2e54eb2"
+  },
+  "android/build.gradle": {
+    "mtime": 1796185013.0,
+    "seen": 1796209308.1441627,
+    "ast_hash": "99b2663035f997f0de7b685d0d1439df",
+    "semantic_hash": "99b2663035f997f0de7b685d0d1439df"
+  },
+  "android/settings.gradle": {
+    "mtime": 1796185013.0,
+    "seen": 1796209308.1441674,
+    "ast_hash": "16414b97f4367b320ded78b4f9221236",
+    "semantic_hash": "16414b97f4367b320ded78b4f9221236"
+  },
+  "android/src/main/java/local/bubby/companion/Companion.java": {
+    "mtime": 1796185013.0,
+    "seen": 1796209308.1441705,
+    "ast_hash": "e553978902a1fa8f509e5e17e9c95623",
+    "semantic_hash": "e553978902a1fa8f509e5e17e9c95623"
+  },
+  "android/src/main/java/local/bubby/companion/EdgeCompanion.java": {
+    "mtime": 1796185013.0,
+    "seen": 1796209308.1441734,
+    "ast_hash": "86982d262d5b2ffbfce4ddc1ef880b15",
+    "semantic_hash": "86982d262d5b2ffbfce4ddc1ef880b15"
+  },
+  "android/src/main/java/local/bubby/companion/ManagedAdmin.java": {
+    "mtime": 1796185013.0,
+    "seen": 1796209308.1441753,
+    "ast_hash": "2725007bea459561480f33c2004f1a6f",
+    "semantic_hash": "2725007bea459561480f33c2004f1a6f"
+  },
+  "android/src/main/java/local/bubby/companion/SiteReader.java": {
+    "mtime": 1796185013.0,
+    "seen": 1796209308.1441782,
+    "ast_hash": "e4e63f25b2975852277a8ec1dc065ac8",
+    "semantic_hash": "e4e63f25b2975852277a8ec1dc065ac8"
+  },
+  "backend/api.test.mjs": {
+    "mtime": 1796185013.0,
+    "seen": 1796209308.1441803,
+    "ast_hash": "95f4efe1db2e7b3b9c9c6c7231f03435",
+    "semantic_hash": "95f4efe1db2e7b3b9c9c6c7231f03435"
+  },
+  "backend/model.mjs": {
+    "mtime": 1796185013.0,
+    "seen": 1796209308.144182,
+    "ast_hash": "2dd5646eb85b004b8e8133f8c8724b82",
+    "semantic_hash": "2dd5646eb85b004b8e8133f8c8724b82"
+  },
+  "desktop/browser.js": {
+    "mtime": 1796185013.0,
+    "seen": 1796209308.144184,
+    "ast_hash": "a88f954d895b74d9a7b7a9ab347cc7e2",
+    "semantic_hash": "a88f954d895b74d9a7b7a9ab347cc7e2"
+  },
+  "desktop/demo-game.ps1": {
+    "mtime": 1796185013.0,
+    "seen": 1796209308.144186,
+    "ast_hash": "c6b0aba65f7701953dea675185c0a1dc",
+    "semantic_hash": "c6b0aba65f7701953dea675185c0a1dc"
+  },
+  "desktop/main.cjs": {
+    "mtime": 1796206963.5775068,
+    "seen": 1796209308.1441884,
+    "ast_hash": "28da164c0263e8973e0274a00ca07463",
+    "semantic_hash": "28da164c0263e8973e0274a00ca07463"
+  },
+  "desktop/preload.cjs": {
+    "mtime": 1796185013.0,
+    "seen": 1796209308.1441903,
+    "ast_hash": "84db61b7b3b12e3157371eb702a20bb5",
+    "semantic_hash": "84db61b7b3b12e3157371eb702a20bb5"
+  },
+  "package.json": {
+    "mtime": 1796185013.0,
+    "seen": 1796209308.1441922,
+    "ast_hash": "5b8f09e39427cacde5550e0bf24d7814",
+    "semantic_hash": "5b8f09e39427cacde5550e0bf24d7814"
+  },
+  "public/android-edge.js": {
+    "mtime": 1796185013.0,
+    "seen": 1796209308.1441944,
+    "ast_hash": "cd3950478ecd15e4900d64c5986c2063",
+    "semantic_hash": "cd3950478ecd15e4900d64c5986c2063"
+  },
+  "public/arrival.js": {
+    "mtime": 1796209591.0172958,
+    "seen": 1796209920.1108737,
+    "ast_hash": "e42f7c057a249ef3bdf6181d6b2b605a",
+    "semantic_hash": "e42f7c057a249ef3bdf6181d6b2b605a"
+  },
+  "public/companion.js": {
+    "mtime": 1796185013.0,
+    "seen": 1796209308.144198,
+    "ast_hash": "d36408c848469c430e8d413c5505d001",
+    "semantic_hash": "d36408c848469c430e8d413c5505d001"
+  },
+  "public/cottage-variants.js": {
+    "mtime": 1796208976.9921944,
+    "seen": 1796209308.1441998,
+    "ast_hash": "6504912a12b7ab0869e17cb5a38a8f65",
+    "semantic_hash": "6504912a12b7ab0869e17cb5a38a8f65"
+  },
+  "public/cottage.js": {
+    "mtime": 1796209677.5816877,
+    "seen": 1796209920.1114707,
+    "ast_hash": "fca7502cec5b6f4e8d2535e77bbdb3d1",
+    "semantic_hash": "fca7502cec5b6f4e8d2535e77bbdb3d1"
+  },
+  "public/garden.js": {
+    "mtime": 1796209123.8119793,
+    "seen": 1796209308.1442037,
+    "ast_hash": "3b92d31de395438b6e97a063127e6d1b",
+    "semantic_hash": "3b92d31de395438b6e97a063127e6d1b"
+  },
+  "public/loading.js": {
+    "mtime": 1796208977.5129917,
+    "seen": 1796209308.1442058,
+    "ast_hash": "30e0a07f9456dcbd1018d6669a309f54",
+    "semantic_hash": "30e0a07f9456dcbd1018d6669a309f54"
+  },
+  "public/manifest.json": {
+    "mtime": 1796185013.0,
+    "seen": 1796209308.1442077,
+    "ast_hash": "c6904bccf150da3573d2c4c9050e75af",
+    "semantic_hash": "c6904bccf150da3573d2c4c9050e75af"
+  },
+  "public/meadow.js": {
+    "mtime": 1796202268.7404232,
+    "seen": 1796209308.1442103,
+    "ast_hash": "bc70dcf98db21f993c24ac9a6e7c8e99",
+    "semantic_hash": "bc70dcf98db21f993c24ac9a6e7c8e99"
+  },
+  "public/overlay.js": {
+    "mtime": 1796185013.0,
+    "seen": 1796209308.1442122,
+    "ast_hash": "4e749c3a3e05bc10d1a4fd181fa418b0",
+    "semantic_hash": "4e749c3a3e05bc10d1a4fd181fa418b0"
+  },
+  "public/parents.js": {
+    "mtime": 1796185013.0,
+    "seen": 1796209308.144214,
+    "ast_hash": "120d3d905315866dc14b7ca420cf3f50",
+    "semantic_hash": "120d3d905315866dc14b7ca420cf3f50"
+  },
+  "public/practice.js": {
+    "mtime": 1796185013.0,
+    "seen": 1796209308.1442158,
+    "ast_hash": "7bdc04602fd6e014168876a29e85582f",
+    "semantic_hash": "7bdc04602fd6e014168876a29e85582f"
+  },
+  "public/studio.js": {
+    "mtime": 1796209678.4899416,
+    "seen": 1796209920.1138988,
+    "ast_hash": "f2a7f02c0756b6c88c3da4f7e83c5224",
+    "semantic_hash": "f2a7f02c0756b6c88c3da4f7e83c5224"
+  },
+  "server.mjs": {
+    "mtime": 1796200496.6912463,
+    "seen": 1796209308.1442196,
+    "ast_hash": "986ee3c99d2f89dfb3c62f468dde2de6",
+    "semantic_hash": "986ee3c99d2f89dfb3c62f468dde2de6"
+  }
+}

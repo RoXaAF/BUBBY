@@ -66,7 +66,7 @@ function showDashboard() {
       height: 860,
       minWidth: 380,
       title: 'BUBBY',
-      backgroundColor: '#f7faf7',
+      backgroundColor: '#f7edd9',
       webPreferences: { contextIsolation: true, sandbox: true }
     });
     dashboard.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
