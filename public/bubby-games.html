@@ -1,0 +1,146 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bubby garden games</title></head><body>
+<section id="bubby-games" aria-label="Bubby's garden games">
+  <label class="form-label">Play with Bubby
+    <select class="form-select" data-game>
+      <option value="count">Count the garden</option>
+      <option value="sort">Color baskets</option>
+      <option value="game">Star trail</option>
+      <option value="add">Grow a garden</option>
+      <option value="remove">Berry picnic</option>
+      <option value="match">Find a pair</option>
+    </select>
+  </label>
+  <p data-prompt></p>
+  <div class="card" data-field></div>
+  <div class="viz-controls" data-actions></div>
+  <output aria-live="polite" data-status></output>
+</section>
+<style>
+  #bubby-games {display:grid;gap:.85rem;font-family:system-ui,sans-serif;color:var(--foreground, #163e32)}
+  #bubby-games [data-field] {display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;min-height:4rem}
+  #bubby-games [data-field] span {font-size:1.8rem}
+  #bubby-games [data-actions] {display:flex;flex-wrap:wrap;gap:.5rem}
+  #bubby-games p {margin:0}
+</style>
+<script>
+(() => {
+  const root = document.getElementById('bubby-games');
+  const slot = name => root.querySelector('[data-' + name + ']');
+  const picker = slot('game'), field = slot('field'), actions = slot('actions');
+  const prompt = slot('prompt'), status = slot('status');
+  const params = new URLSearchParams(location.search);
+  const studio = params.get('studio') === '1' && ['https:', 'http:'].includes(location.protocol) && parent !== window;
+  const bounded = (key, fallback) => {
+    const value = params.get(key);
+    return value !== null && /^\d+$/.test(value) ? Math.min(10, Number(value)) : fallback;
+  };
+  const count = bounded('count', 3), amount = bounded('amount', 1);
+  const rounds = ['count', 'add', 'match'];
+  const friends = [['🐌','snail'], ['🐝','bee'], ['🐞','ladybug']];
+  let stage = 0;
+  function button(container, text, onClick, label) {
+    const node = document.createElement('button');
+    node.type = 'button';
+    node.className = 'btn choice';
+    node.textContent = text;
+    if (label) node.setAttribute('aria-label', label);
+    node.onclick = () => onClick(node);
+    container.append(node);
+    return node;
+  }
+  function mark(icon, label) {
+    const node = document.createElement('span');
+    node.textContent = icon;
+    node.setAttribute('role', 'img');
+    node.setAttribute('aria-label', label);
+    field.append(node);
+  }
+  function play() {
+    const guided = picker.value === 'game';
+    const kind = guided ? rounds[stage] : picker.value;
+    const prefix = guided ? 'Step ' + (stage + 1) + ' of 3. ' : '';
+    const icon = guided ? '⭐' : kind === 'remove' ? '🍓' : '🌼';
+    const noun = guided ? 'star' : kind === 'remove' ? 'berry' : 'flower';
+    const plural = noun === 'berry' ? 'berries' : noun + 's';
+    field.replaceChildren();
+    actions.replaceChildren();
+    status.textContent = '';
+    let tally = 0;
+    function finish(message) {
+      status.textContent = message;
+      actions.replaceChildren();
+      if (studio) parent.postMessage({bubbyPractice:kind}, location.origin);
+      const next = guided && stage < 2;
+      button(actions, next ? 'Next step' : 'Play again', () => {
+        stage = next ? stage + 1 : 0;
+        play();
+      });
+      if (studio && !next) button(actions, 'Finish', () => parent.postMessage({bubbyClose:true}, location.origin));
+    }
+    if (kind === 'count') {
+      prompt.textContent = prefix + 'Tap each ' + noun + ' once. How many can you count?';
+      for (let i = 0; i < count; i++) {
+        button(field, icon, node => {
+          node.disabled = true;
+          node.textContent = String(++tally);
+          status.textContent = tally + ' counted.';
+          if (tally === count) finish('You counted ' + count + '!');
+        }, 'Count ' + noun + ' ' + (i + 1));
+      }
+      if (!count) button(actions, 'Zero', () => finish('Yes, there are zero!'));
+    } else if (kind === 'add' || kind === 'remove') {
+      const adding = kind === 'add';
+      const target = guided ? 1 : adding ? amount : Math.min(count, amount);
+      const verb = adding ? 'Add' : 'Pick';
+      prompt.textContent = prefix + verb + ' ' + target + ' ' + (target === 1 ? noun : plural) + '. How many will you have?';
+      for (let i = 0; i < count; i++) mark(icon, noun);
+      function check() {
+        const total = field.children.length;
+        status.textContent = 'Now you have ' + total + '.';
+        if (tally === target) finish(count + (adding ? ' + ' : ' − ') + target + ' = ' + total + '. Well done!');
+      }
+      if (target) button(actions, verb + ' one ' + noun, () => {
+        if (adding) mark(icon, noun);
+        else field.lastElementChild.remove();
+        tally++;
+        check();
+      });
+      else button(actions, 'Keep ' + count, check);
+    } else if (kind === 'sort') {
+      const berries = [['🍓','strawberry'], ['🫐','blueberries']];
+      const first = Math.floor(Math.random() * 2);
+      const basket = () => (first + tally) % 2;
+      const showBerry = () => {field.replaceChildren(); mark(...berries[basket()]);};
+      prompt.textContent = 'Which color basket holds this berry?';
+      showBerry();
+      ['Red basket','Blue basket'].forEach((name, index) => button(actions, name, () => {
+        if (index !== basket()) {status.textContent = 'Look again. Strawberries are red and blueberries are blue.'; return;}
+        tally++;
+        if (tally === 3) finish('All three berries are in their baskets!');
+        else {status.textContent = tally + ' sorted.'; showBerry();}
+      }));
+    } else {
+      const target = Math.floor(Math.random() * friends.length);
+      prompt.textContent = prefix + 'Which garden friend matches this one?';
+      mark(...friends[target]);
+      friends.forEach(([symbol, name], i) => button(actions, symbol, () => {
+        if (i === target) finish('You found the matching ' + name + '!');
+        else status.textContent = 'Try again. Look for the ' + friends[target][1] + '.';
+      }, name));
+    }
+  }
+  if (studio) {
+    const type = params.get('type');
+    if ([...picker.options].some(option => option.value === type)) picker.value = type;
+    picker.parentElement.hidden = true;
+    const theme = document.createElement('link');
+    theme.rel = 'stylesheet';
+    theme.href = '/studio.css';
+    document.head.append(theme);
+    new ResizeObserver(() => parent.postMessage({bubbyHeight:Math.ceil(root.getBoundingClientRect().height) + 16}, location.origin)).observe(root);
+  }
+  picker.onchange = () => {stage = 0; play();};
+  play();
+})();
+</script>
+</body></html>

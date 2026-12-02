@@ -1,0 +1,22 @@
+{
+  "name": "bubby",
+  "version": "1.0.0",
+  "description": "BUBBY family learning and supervision prototype",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "test": "node --test",
+    "start": "node server.mjs",
+    "desktop": "electron ."
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0"
+  },
+  "private": true
+}

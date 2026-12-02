@@ -1,0 +1,21 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+  <queries><package android:name="org.supertuxkart.stk"/></queries>
+  <application android:label="BUBBY Companion" android:allowBackup="false" android:networkSecurityConfig="@xml/network">
+    <activity android:name=".SiteReader" android:label="BUBBY site reader" android:exported="false"/>
+    <meta-data android:name="android.content.APP_RESTRICTIONS" android:resource="@xml/restrictions"/>
+    <service android:name=".EdgeCompanion" android:exported="false" android:foregroundServiceType="specialUse">
+      <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-started BUBBY mascot displayed at the screen edge"/>
+    </service>
+    <receiver android:name=".ManagedAdmin" android:permission="android.permission.BIND_DEVICE_ADMIN" android:exported="true">
+      <meta-data android:name="android.app.device_admin" android:resource="@xml/admin"/>
+      <intent-filter><action android:name="android.app.action.DEVICE_ADMIN_ENABLED"/></intent-filter>
+    </receiver>
+    <activity android:name=".Companion" android:exported="true">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+  </application>
+</manifest>
