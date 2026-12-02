@@ -16,7 +16,9 @@
   <output aria-live="polite" data-status></output>
 </section>
 <style>
+  html { background: #fff4dc }
   #bubby-games {display:grid;gap:.85rem;font-family:system-ui,sans-serif;color:var(--foreground, #163e32)}
+  #bubby-games :is(select, button) {color:inherit;background:#fff8e9;border:1px solid #c6b796;border-radius:.55rem}
   #bubby-games [data-field] {display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;min-height:4rem}
   #bubby-games [data-field] span {font-size:1.8rem}
   #bubby-games [data-actions] {display:flex;flex-wrap:wrap;gap:.5rem}
