@@ -6,7 +6,24 @@ export const BUBBY_LOOKS = Object.freeze([
   Object.freeze({ id:'berry', name:'Berry pink', color:'#e29dbd', filter:'hue-rotate(174deg) saturate(.83)' }),
   Object.freeze({ id:'peach', name:'Peach glow', color:'#efb992', filter:'hue-rotate(232deg) saturate(.85)' })
 ]);
-let activeLook;
+const OUTFIT_KEY = 'bubby.room.outfit.v1';
+export const BUBBY_OUTFITS = Object.freeze([
+  Object.freeze({id:'classic', name:'No costume', symbol:'○'}),
+  Object.freeze({id:'stargazer', name:'Stargazer', symbol:'✦', src:'/assets/bubby-room-stargazer.svg'}),
+  Object.freeze({id:'explorer', name:'Trail scout', symbol:'⌂', src:'/assets/bubby-room-explorer.svg'}),
+]);
+let activeLook, activeOutfit;
+export const resolveWardrobeOutfit = id => BUBBY_OUTFITS.find(outfit => outfit.id === id) || BUBBY_OUTFITS[0];
+function savedOutfit() {
+  if (activeOutfit) return activeOutfit;
+  try { return resolveWardrobeOutfit(localStorage.getItem(OUTFIT_KEY)); }
+  catch { return BUBBY_OUTFITS[0]; }
+}
+function setCostume(image, outfit) {
+  image.hidden = !outfit.src;
+  if (outfit.src) image.src = outfit.src;
+  else if (image.src) image.removeAttribute('src');
+}
 
 export function resolveWardrobeLook(id) {
   return BUBBY_LOOKS.find(look => look.id === id) || BUBBY_LOOKS[0];
@@ -19,10 +36,13 @@ function savedLook() {
 }
 
 export function applyWardrobe({ reload = false } = {}) {
-  if (reload) activeLook = undefined;
+  if (reload) { activeLook = undefined; activeOutfit = undefined; }
   const look = savedLook();
   document.body.dataset.bubbyLook = look.id;
   document.body.style.setProperty('--bubby-look-filter', look.filter);
+  const roomCostume = document.querySelector?.('.kr-puppet .kr-costume');
+  if (roomCostume) setCostume(roomCostume, savedOutfit());
+  document.body.dataset.bubbyOutfit = savedOutfit().id;
   return look;
 }
 
@@ -33,8 +53,8 @@ function el(tag, className, text) {
   return node;
 }
 
-export function renderWardrobe(container, onApply) {
-  const intro = el('p', 'kr-note', 'Pick a color for BUBBY. Try any look and switch back whenever you like.');
+export function renderWardrobe(container, onApply, onOutfit) {
+  const intro = el('p', 'kr-note', 'Try on a costume, then tap Wear outfit to bring it back to the room.');
   const preview = el('figure', 'kr-card kr-look-preview');
   const portrait = el('img', 'kr-look-portrait');
   portrait.src = '/assets/bubby-pose-idle.webp';
@@ -42,7 +62,11 @@ export function renderWardrobe(container, onApply) {
   portrait.height = 151;
   portrait.alt = 'BUBBY wearing your chosen color';
   const caption = el('figcaption', 'kr-look-caption');
-  preview.append(portrait, caption);
+  const stand = el('div', 'kr-dressing-stand');
+  const costume = el('img', 'kr-costume');
+  costume.alt = '';
+  stand.append(portrait, costume);
+  preview.append(stand, caption);
   const choices = el('fieldset', 'kr-look-options');
   choices.append(el('legend', '', 'BUBBY’s colors'));
   const swatches = el('div', 'kr-look-swatches');
@@ -56,7 +80,7 @@ export function renderWardrobe(container, onApply) {
 
   function refresh(look) {
     portrait.style.filter = look.filter;
-    caption.textContent = look.name;
+    caption.textContent = look.name + ' · ' + draft.name;
     for (const [id, control] of controls) control.checked = id === look.id;
     reset.disabled = look.id === BUBBY_LOOKS[0].id;
   }
@@ -95,6 +119,51 @@ export function renderWardrobe(container, onApply) {
     controls.get(BUBBY_LOOKS[0].id).focus();
   });
   choices.append(swatches);
-  container.replaceChildren(intro, preview, choices, actions, status);
+
+  let draft = savedOutfit();
+  const rack = el('div', 'kr-outfit-rack');
+  const outfitOptions = el('fieldset', 'kr-look-options');
+  outfitOptions.append(el('legend', '', 'Costume shelf'), rack);
+  const wear = el('button', 'primary', 'Wear outfit');
+  wear.type = 'button';
+  actions.append(wear);
+  const buttons = new Map();
+  function previewOutfit(animate) {
+    setCostume(costume, draft);
+    refresh(savedLook());
+    wear.disabled = draft.id === savedOutfit().id;
+    for (const [id, button] of buttons) button.setAttribute('aria-pressed', String(id === draft.id));
+    if (animate) {
+      delete stand.dataset.tried;
+      void stand.offsetWidth;
+      stand.dataset.tried = '';
+    }
+  }
+  for (const outfit of BUBBY_OUTFITS) {
+    const button = el('button', 'kr-outfit-choice');
+    button.type = 'button';
+    const icon = el('span', 'kr-outfit-icon', outfit.symbol);
+    icon.setAttribute('aria-hidden', 'true');
+    button.append(icon, el('span', '', outfit.name));
+    button.addEventListener('click', () => { draft = outfit; previewOutfit(true); });
+    buttons.set(outfit.id, button);
+    rack.append(button);
+  }
+  wear.addEventListener('click', () => {
+    activeOutfit = draft;
+    let persisted = true;
+    try { localStorage.setItem(OUTFIT_KEY, draft.id); }
+    catch { persisted = false; }
+    applyWardrobe();
+    previewOutfit(true);
+    status.textContent = draft.name + ' is on BUBBY.' + (persisted ? '' : ' This browser could not save it.');
+    onOutfit?.();
+  });
+  const scene = el('div', 'kr-closet-scene');
+  const options = el('div', 'kr-closet-options');
+  options.append(outfitOptions, choices, actions, status);
+  scene.append(preview, options);
+  container.replaceChildren(intro, scene);
+  previewOutfit(false);
   refresh(savedLook());
 }

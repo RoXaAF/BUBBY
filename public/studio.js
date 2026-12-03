@@ -1,5 +1,6 @@
 import {renderDiary} from './kids-diary.js';
-import {renderAchievements} from './kids-achievements.js';
+import {mountRoomMascot} from './kids-mascot.js';
+import {renderAchievements, renderLearningJournal} from './kids-achievements.js';
 import {applyWardrobe, renderWardrobe} from './kids-wardrobe.js';
 import {practice, practiceCards} from './practice.js';
 import {startGarden} from './garden.js';
@@ -12,13 +13,15 @@ import {parents} from './parents.js';
 const $=id=>document.getElementById(id), panel=$('panel'),modal=$('modal'),overlay=new URLSearchParams(location.search).get('overlay')==='1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let state,view='studio',toastTimer,speechId=0,recognizer,parentView=false,gardenAmount=5,lastCottageRoom;
+const roomMascot=mountRoomMascot(document.querySelector('.kr-scene'));
+let outfitChanged=false;
 const settings={mode:localStorage.getItem('bubby-mode')||'visible',reduce:localStorage.getItem('bubby-reduce')==='true',thinking:false};
 const layoutPreviewRooms=overlay?null:setupCottagePreview(document.querySelector('.cottage'));
 const arriveAtHouse=overlay||layoutPreviewRooms?null:setupHouseArrival(document.querySelector('.cottage-stage'));
 function notify(msg){$('notice').textContent=msg;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('notice').textContent='',4500)}
 async function api(type,data={}){const r=await fetch(type?'/api/action':'/api/state',type?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type,...data})}:{cache:'no-store'});const result=await r.json();if(!r.ok)throw Error(result.error||'Please try again.');state=result.state;return result}
-const open=(title,html)=>{modal.classList.remove('kr-dialog');stopSpeech();recognizer?.abort();$('modalTitle').textContent=title;panel.innerHTML=html;if(!modal.open)modal.showModal()};
-$('close').onclick=()=>modal.close();modal.onclose=()=>{if(!modal.open){recognizer?.abort();stopSpeech();panel.replaceChildren()}};
+const open=(title,html)=>{modal.classList.remove('kr-dialog');delete modal.dataset.krScene;stopSpeech();recognizer?.abort();$('modalTitle').textContent=title;panel.innerHTML=html;if(!modal.open)modal.showModal()};
+$('close').onclick=()=>modal.close();modal.onclose=()=>{if(!modal.open){recognizer?.abort();stopSpeech();panel.replaceChildren();if(outfitChanged&&view==='room')roomMascot.react('wardrobe');outfitChanged=false}};
 window.addEventListener('unhandledrejection',e=>{notify(e.reason?.message||'Could not connect to the studio.');e.preventDefault()});
 let cloudTimer;
 function stopSpeech(){
@@ -315,7 +318,7 @@ function navigate(){
  if(view!==previous){if(modal.open)modal.close();stopSpeech();recognizer?.abort();setCottageMenu(false);closeCottageTutor()}
  render();
  if(view==='garden'&&previous!=='garden')showGarden();
- if(view==='room'&&previous!=='room')$('kr-room-title').focus();
+ if(view==='room'&&previous!=='room'){roomMascot.reset();$('kr-room-title').focus();roomMascot.react('hello')}
  if(previous==='room'&&view==='studio')$('kr-room-link').focus();
  if(previous==='garden'&&view!=='garden'){
   $('garden').replaceChildren();
@@ -334,7 +337,8 @@ $('profile').onclick=profile;
 const roomPanels={
  diary:['My diary',renderDiary],
  achievements:['Achievement wall',target=>renderAchievements(target,state.learning)],
- wardrobe:['Wardrobe',target=>renderWardrobe(target,applyWardrobe)]
+ wardrobe:['Wardrobe',target=>renderWardrobe(target,undefined,()=>{outfitChanged=true})],
+ journal:['Learning journal',target=>renderLearningJournal(target,state.learning)]
 };
 for(const trigger of document.querySelectorAll('[data-kr-open]')){
  trigger.addEventListener('click',()=>{
@@ -342,6 +346,7 @@ for(const trigger of document.querySelectorAll('[data-kr-open]')){
   const [title,renderPanel]=roomPanels[trigger.dataset.krOpen];
   open(title,'');
   modal.classList.add('kr-dialog');
+  modal.dataset.krScene=trigger.dataset.krOpen;
   renderPanel(panel);
   $('close').focus();
  });
@@ -368,7 +373,7 @@ document.addEventListener('keydown',event=>{
  }
 });
 window.addEventListener('storage',e=>{
- if(e.key==='bubby.room.look.v1'||e.key===null)applyWardrobe({reload:true});
+ if(e.key==='bubby.room.look.v1'||e.key==='bubby.room.outfit.v1'||e.key===null)applyWardrobe({reload:true});
  if(e.key==='bubby-mode'||e.key==='bubby-reduce'){
   settings.mode=localStorage.getItem('bubby-mode')||'visible';settings.reduce=localStorage.getItem('bubby-reduce')==='true';
   if(settings.mode==='quiet'||settings.mode==='hidden')stopSpeech();

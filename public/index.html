@@ -148,10 +148,20 @@
   </div>
   <div class="kr-scene" role="group" aria-label="Things to do in your room">
     <img class="kr-room-art" src="/assets/bubby-kids-room.svg" alt="">
-    <img class="kr-room-mascot" src="/assets/bubby-pose-idle.webp" alt="">
+    <button type="button" class="kr-mascot-button" aria-label="Say hi to BUBBY" aria-describedby="kr-mascot-help">
+      <span class="kr-puppet">
+        <img class="kr-room-mascot" src="/assets/bubby-pose-idle.webp" alt="" draggable="false">
+        <img class="kr-costume" alt="" draggable="false" hidden>
+      </span>
+    </button>
+    <p class="kr-mascot-bubble" role="status" hidden></p>
     <button class="kr-hotspot kr-desk" data-kr-open="diary"><span aria-hidden="true">📔</span> My diary</button>
     <button class="kr-hotspot kr-wall" data-kr-open="achievements"><span aria-hidden="true">🏅</span> Achievement wall</button>
     <button class="kr-hotspot kr-cupboard" data-kr-open="wardrobe"><span aria-hidden="true">👕</span> Wardrobe</button>
+  </div>
+  <div class="kr-room-footer">
+    <p id="kr-mascot-help">Tap BUBBY to say hi, or hold and drag to move.</p>
+    <button class="chip" data-kr-open="journal"><span aria-hidden="true">📋</span> Learning journal</button>
   </div>
 </section><section id="other" hidden></section><div class="dock" hidden><button id="restore" aria-label="Restore Bubby">Show Bubby</button></div></main>
 <template id="tutor-template">

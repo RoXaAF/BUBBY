@@ -74,6 +74,24 @@ export function renderAchievements(container, learning) {
 
   const wall = make('div', '', 'kr-stack kr-achievements');
   wall.append(make('p', 'Look back at what you’ve tried, practiced, and finished.', 'kr-note'));
+  const framed = make('div', '', 'kr-learning-frames');
+  const frames = new Map([
+    ['counting','count'], ['addition','add'], ['subtraction','remove'],
+    ['sorting','sort'], ['matching','match'],
+  ]);
+  const practiced = skills.filter(skill => skill.correct + skill.assisted + skill.completed + skill.practiced > 0);
+  for (const skill of practiced.slice(0, 5)) {
+    const frame = make('figure', '', 'kr-learning-frame');
+    if (frames.has(skill.topic)) {
+      const art = make('img');
+      art.src = '/assets/activity-' + frames.get(skill.topic) + '.webp';
+      art.alt = '';
+      frame.append(art);
+    } else frame.append(makeIcon(skill.icon, 'kr-frame-symbol'));
+    frame.append(make('figcaption', skill.label));
+    framed.append(frame);
+  }
+  if (practiced.length) wall.append(make('h3', 'My learning gallery'), framed);
   const badgeTitle = make('h3', 'My badges');
   const badgeList = make('ul', '', 'kr-badges');
   for (const badge of badges) {
@@ -109,4 +127,43 @@ export function renderAchievements(container, learning) {
     wall.append(skillList);
   }
   container.replaceChildren(wall);
+}
+
+export function renderLearningJournal(container, learning) {
+  const {skills} = summarizeLearning(learning);
+  const doc = container.ownerDocument;
+  const make = (tag, text, cls) => {
+    const node = doc.createElement(tag);
+    if (text) node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  };
+  const board = make('div', '', 'kr-journal kr-stack');
+  board.append(make('p', 'Pick a topic to see what you practiced and what to try next.'));
+  if (!skills.length) {
+    board.append(make('p', 'Nothing logged yet. Finish a learning activity to start filling your journal.', 'kr-card'));
+  } else {
+    const options = make('select');
+    options.append(new Option('All topics', 'all'));
+    for (const skill of skills) options.append(new Option(skill.label, skill.topic));
+    const label = make('label', 'Learning topic');
+    label.append(options);
+    const results = make('ul', '', 'kr-journal-rows');
+    function show() {
+      results.replaceChildren();
+      for (const skill of skills.filter(skill => options.value === 'all' || skill.topic === options.value)) {
+        const row = make('li', '', 'kr-card');
+        const total = skill.correct + skill.assisted + skill.completed + skill.practiced + skill.tried;
+        row.append(make('h3', skill.label), make('p', skill.tip), make('p',
+          total + (total === 1 ? ' attempt' : ' attempts') + ' · ' + skill.correct + ' right without a hint · ' +
+          skill.assisted + ' right with help · ' + skill.completed + ' finished · ' +
+          skill.practiced + ' logged as practice · ' + skill.tried + ' to try again'));
+        results.append(row);
+      }
+    }
+    options.addEventListener('change', show);
+    board.append(label, results);
+    show();
+  }
+  container.replaceChildren(board);
 }

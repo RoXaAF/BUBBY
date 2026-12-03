@@ -70,7 +70,7 @@ export function renderDiary(container) {
   const notice = el('p', 'Your notebook stays in this browser. BUBBY does not send it to the tutor or parent dashboard. It is not password-protected.', 'kr-note');
   const status = el('p', '', 'kr-note');
   status.setAttribute('role', 'status');
-  const region = el('div', '', 'kr-stack');
+  const region = el('div', '', 'kr-stack kr-notebook');
   container.replaceChildren(notice, region, status);
 
   let store;
@@ -96,7 +96,7 @@ export function renderDiary(container) {
     const add = button('New entry', () => showEditor(null), 'primary');
     const actions = el('div', '', 'kr-actions');
     actions.append(add);
-    region.replaceChildren(actions);
+    region.replaceChildren(el('p', date.format(new Date()), 'kr-notebook-date'), actions);
     if (!entries.length) region.append(el('p', 'No entries yet. What would you like to remember?'));
     for (const entry of entries) {
       const card = el('article', '', 'kr-card');

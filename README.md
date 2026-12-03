@@ -44,3 +44,13 @@ npm run desktop -- --verify-windows-rules
 ```
 
 The Windows rule test uses its own temporary data and starts a native demo game process before testing the lockout. Real Windows enforcement covers the demo game and BUBBY's browser. Pairing and device status in the local dashboard use simulated data. General Windows account-wide enforcement, a deployment to a managed Android device, and iPhone support are outside the verified demo.
+
+### My room
+
+Open **My room** from the learning studio. Tap BUBBY for a reaction, or hold and
+drag the mascot around the room. Open the **Wardrobe** to change colors or
+preview a costume; **Wear outfit** saves that costume in this browser and shows
+it on the room mascot. **Achievement wall** shows badges and a gallery of
+practiced topics. **Learning journal** breaks down attempts by topic. The
+**My diary** notebook saves text in this browser only, without sending it to the
+tutor or parents. Room animations follow the reduced motion setting.

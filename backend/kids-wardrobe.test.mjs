@@ -40,7 +40,7 @@ test('restores a saved wardrobe look; a swatch updates the preview and mascot; r
   const controls = descend(container);
   const radio = id => controls.find(node => node.tag === 'input' && node.value === id);
   const portrait = controls.find(node => node.tag === 'img');
-  const reset = controls.find(node => node.tag === 'button');
+  const reset = controls.find(node => node.textContent === 'Restore classic mint');
   assert.equal(radio('sky').checked, true);
   assert.notEqual(portrait.style.filter, 'none');
 
@@ -72,4 +72,32 @@ test('unknown choices fall back to mint, and blocked storage does not prevent tr
   lavender.events.change();
   assert.equal(document.body.dataset.bubbyLook, 'lavender');
   assert.match(controls.find(node => node.attributes.role === 'status').textContent, /could not save/);
+});
+
+test('outfits preview without saving; wear persists across a wardrobe reload', async () => {
+  const {container, memory} = fixture();
+  const key = 'bubby.room.outfit.v1';
+  const {applyWardrobe, renderWardrobe} = await import(moduleUrl + '#outfits');
+  const costume = new document.body.constructor('img');
+  document.querySelector = () => costume;
+  applyWardrobe();
+  assert.equal(document.body.dataset.bubbyOutfit, 'classic');
+  let equipped = 0;
+  renderWardrobe(container, undefined, () => equipped++);
+  const controls = descend(container);
+  const stargazer = controls.find(node => node.tag === 'button' && node.children.some(child => child.textContent === 'Stargazer'));
+  const wear = controls.find(node => node.textContent === 'Wear outfit');
+  assert.equal(wear.disabled, true);
+  stargazer.events.click();
+  assert.equal(stargazer.attributes['aria-pressed'], 'true');
+  assert.equal(wear.disabled, false);
+  assert.equal(memory.has(key), false);
+  assert.equal(costume.hidden, true);
+  wear.events.click();
+  assert.equal(memory.get(key), 'stargazer');
+  assert.match(costume.src, /stargazer/);
+  assert.equal(costume.hidden, false);
+  assert.equal(equipped, 1);
+  applyWardrobe({reload: true});
+  assert.equal(document.body.dataset.bubbyOutfit, 'stargazer');
 });

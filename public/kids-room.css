@@ -9,7 +9,6 @@
 .kr-kicker{font:800 11px/1.5 system-ui;letter-spacing:.13em;color:#466151}
 .kr-scene{position:relative;isolation:isolate;overflow:hidden;border:1px solid #a48f6b;border-radius:clamp(14px,3vw,28px);background:#8cbaad;box-shadow:0 12px 30px #4e573128}
 .kr-room-art{display:block;width:100%;height:auto}
-.kr-room-mascot{position:absolute;bottom:6%;left:49%;width:17%;aspect-ratio:1;object-fit:contain;filter:var(--bubby-look-filter,none);pointer-events:none}
 #mascot:not(:hover),#mascot:hover{filter:var(--bubby-look-filter,none)}
 .cottage-peek img,.tutor-reply [data-pose]{filter:var(--bubby-look-filter,none)}
 .kr-hotspot{position:absolute;display:inline-flex;justify-content:center;align-items:center;gap:.45rem;transform:translate(-50%,-50%);min-height:44px;text-align:center;padding:7px 13px;border:2px solid #a46b46;border-radius:17px;background:#fff4da;color:#4d3626;white-space:nowrap;font-weight:850;font-size:clamp(11px,1.8vw,16px);box-shadow:0 3px 0 #784f41a0,0 5px 12px #50322340}
@@ -42,3 +41,56 @@
  .kr-desk{left:16.5%}.kr-cupboard{left:85%}
  .kr-room-link{font-size:.87rem}
 }
+
+/* BUBBY’s room: interactive mascot and four themed scenes. */
+.kr-mascot-button{position:absolute;z-index:1;bottom:6%;left:49%;width:17%;min-width:44px;min-height:44px;aspect-ratio:220/269;padding:0;border:0;border-radius:22%;background:none;box-shadow:none;transform:translate(var(--kr-x,0px),var(--kr-y,0px));touch-action:none;user-select:none;cursor:grab}
+.kr-mascot-button:hover,.kr-mascot-button:active{background:none;box-shadow:none}
+.kr-mascot-button:focus-visible{outline:3px solid #214e42;outline-offset:3px}
+.kr-mascot-button[data-held]{cursor:grabbing;z-index:3}
+.kr-hotspot{z-index:2}
+.kr-puppet,.kr-dressing-stand{position:relative;display:block;width:100%;aspect-ratio:220/269;transform-origin:50% 99%}
+.kr-room-mascot,.kr-costume,.kr-dialog .kr-look-portrait{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.kr-room-mascot{filter:var(--bubby-look-filter,none)}
+.kr-costume[hidden],.kr-mascot-bubble[hidden]{display:none}
+.kr-mascot-bubble{position:absolute;z-index:4;right:4%;bottom:4%;max-width:38%;margin:0;padding:7px 10px;border:1px solid #ae9063;border-radius:13px 13px 3px 13px;background:#fff9e9;color:#3b4e39;font-weight:800;font-size:clamp(.65rem,1.8vw,1rem);pointer-events:none}
+.kr-room-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#405f50;margin:12px 0}
+.kr-room-footer button{min-height:44px}
+.kr-puppet{animation:kr-breathe 3.9s ease-in-out infinite}
+.kr-puppet[data-motion="hello"]{animation:kr-hello .9s ease-out}
+.kr-puppet[data-motion="tap"]{animation:kr-boop .57s ease-out}
+.kr-puppet[data-motion="pickup"]{animation:kr-lift .35s ease-out both}
+.kr-puppet[data-motion="drag"]{animation:kr-sway .52s ease-in-out infinite alternate}
+.kr-puppet[data-motion="land"]{animation:kr-boop .44s ease-out}
+.kr-puppet[data-motion="wardrobe"],.kr-dressing-stand[data-tried]{animation:kr-hello .65s ease-out}
+@keyframes kr-breathe{50%{transform:translateY(-2%) scale(.98,1.027)}}
+@keyframes kr-hello{28%{transform:translateY(-11%) rotate(-9deg)}55%{transform:translateY(-3%) rotate(9deg)}80%{transform:rotate(-4deg)}}
+@keyframes kr-boop{18%{transform:scale(1.13,.85)}47%{transform:translateY(-12%) scale(.91,1.08)}73%{transform:scale(1.04,.95)}}
+@keyframes kr-lift{to{transform:rotate(-9deg) translateY(-8%)}}
+@keyframes kr-sway{from{transform:translateY(-6%) rotate(-9deg)}to{transform:translateY(-6%) rotate(9deg)}}
+@keyframes kr-scene-in{from{opacity:0;transform:translateY(8px) scale(.98)}}
+.kr-dialog[data-kr-scene] #panel{animation:kr-scene-in .27s ease-out}
+.kr-dialog[data-kr-scene="wardrobe"]{width:min(740px,96vw)}
+.kr-dialog .kr-closet-scene{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:14px;align-items:stretch}
+.kr-closet-options{display:grid;align-content:center;gap:11px;min-width:0}
+.kr-dialog .kr-look-preview{align-content:center;min-height:190px}
+.kr-dressing-stand{width:min(70%,155px);margin-bottom:13px;isolation:isolate}
+.kr-dressing-stand::before{content:"";position:absolute;z-index:-1;bottom:-6%;left:-12%;width:124%;height:13%;border-radius:50%;background:#c69565;box-shadow:0 6px 0 #9c6845,0 11px 6px #855e3f55}
+.kr-outfit-rack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:8px;background:#b67950;border:3px solid #946044;border-radius:9px;box-shadow:0 4px 0 #805637}
+.kr-outfit-choice{display:grid;justify-items:center;gap:2px;min-width:0;padding:5px 2px;background:#fff7e2;border:2px solid #d5b993;border-radius:7px;color:#433522;font-size:.81rem;overflow-wrap:anywhere}
+.kr-outfit-choice[aria-pressed="true"]{border-color:#38533d;background:#e4eed0}
+.kr-outfit-icon{font-size:1.55rem;line-height:1;color:#62428c}
+.kr-achievements{padding:10px;border-radius:14px;background:#d7eae0}
+.kr-learning-frames{display:flex;flex-wrap:wrap;gap:8px}
+.kr-learning-frame{width:min(100%,117px);margin:0;border:4px solid #98714d;border-radius:7px;background:#fff9ec;overflow:hidden;text-align:center;font-weight:800;font-size:.82rem}
+.kr-learning-frame:nth-child(even){border-color:#8065a2}
+.kr-learning-frame img{display:block;width:100%;height:60px;object-fit:cover}
+.kr-frame-symbol{display:grid;place-items:center;height:60px;font-size:1.7rem;background:#efdef3}
+.kr-badges{border-bottom:7px solid #a4774d;border-radius:7px}
+.kr-notebook{background:#fffcf0;border:3px solid #8eaa86;border-left:10px solid #73946b;border-radius:4px 14px 14px 4px;padding:clamp(8px,2vw,16px);box-shadow:0 4px 0 #9a6e53}
+.kr-notebook-date{font-weight:850;color:#446046}
+.kr-journal{position:relative;border:8px solid #ad794c;background:#fffcf0;border-radius:12px;padding:14px 10px 10px;margin-top:12px}
+.kr-journal::before{content:"";position:absolute;left:36%;right:36%;height:10px;top:-13px;border-radius:6px;background:#82ab91;border:1px solid #597c66}
+.kr-journal-rows{display:grid;gap:7px;list-style:none;padding:0;margin:0}
+[data-reduce-motion="true"] :is(.kr-puppet,.kr-dressing-stand,.kr-dialog[data-kr-scene] #panel){animation:none!important}
+@media (prefers-reduced-motion:reduce){:is(.kr-puppet,.kr-dressing-stand,.kr-dialog[data-kr-scene] #panel){animation:none!important}}
+@media (max-width:520px){.kr-dialog .kr-closet-scene{grid-template-columns:minmax(0,1fr)}.kr-dialog .kr-look-preview{min-height:135px}.kr-dressing-stand{width:88px}}
