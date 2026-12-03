@@ -339,11 +339,22 @@ function toggleOverlay() {
   }
 }
 
+const familyMode = process.argv.includes('--family-demo') || process.argv.includes('--verify-family-demo');
+if (familyMode) {
+  app.setName('BUBBY Family Demo');
+  const verify = process.argv.includes('--verify-family-demo');
+  app.setPath('userData', path.join(app.getPath('appData'), verify ? 'BUBBY Family Smoke' : 'BUBBY Family Demo'));
+}
+
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on('second-instance', showDashboard);
+  if (!familyMode) app.on('second-instance', showDashboard);
   app.whenReady().then(async () => {
+    if (familyMode) {
+      await require('./family-demo.cjs').startFamilyWindows();
+      return;
+    }
     if (process.argv.includes('--verify-windows-rules')) {
       await verifyWindowsRules();
       app.quit();
@@ -387,10 +398,10 @@ if (!app.requestSingleInstanceLock()) {
     screen.on('display-metrics-changed', positionOverlay);
   }).catch(error => {
     console.error(error.message);
-    if (!isSmoke()) dialog.showErrorBox('BUBBY could not start', error.message);
+    if (!isSmoke() && !process.argv.includes('--verify-family-demo')) dialog.showErrorBox('BUBBY could not start', error.message);
     app.exit(1);
   });
-  app.on('window-all-closed', () => {});
+  app.on('window-all-closed', () => { if (familyMode) app.quit(); });
   app.on('before-quit', () => {
     clearInterval(pointerTimer);
     clearInterval(enforcementTimer);

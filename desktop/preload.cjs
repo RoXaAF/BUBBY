@@ -11,5 +11,20 @@ contextBridge.exposeInMainWorld('bubbyDesktop', {
   },
   showDashboard() {
     ipcRenderer.send('bubby:dashboard');
+  },
+  showDemoDevice(id) {
+    ipcRenderer.send('bubby:demo-device', id);
+  },
+  setDemoRoomOpen(open) {
+    ipcRenderer.send('bubby:demo-room', open);
+  },
+  onDemoRoomOpen(callback) {
+    ipcRenderer.on('bubby:open-room', () => callback());
+  },
+  companionAction(action, data) {
+    ipcRenderer.send('bubby:desktop-companion', action, data);
+  },
+  onCompanionMotion(callback) {
+    ipcRenderer.on('bubby:desktop-motion', (_event, motion) => callback(motion));
   }
 });

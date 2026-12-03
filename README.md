@@ -4,6 +4,8 @@ BUBBY is a local learning and family-supervision prototype for ages 5 to 12. Its
 
 ## Run the demo on Windows
 
+For the two-window parent dashboard and 3D child companion, see the [Family Demo walkthrough](FAMILY-DEMO.md).
+
 Run these commands in the BUBBY folder with Node.js 24 or later.
 
 ```powershell

@@ -5,11 +5,27 @@ import {fileURLToPath} from 'node:url';
 import {homedir} from 'node:os';
 import {randomUUID} from 'node:crypto';
 import {initial,roll,action,policy,check} from './backend/model.mjs';
+import {createFamilyDemo} from './backend/family-demo.mjs';
 
 const root=path.dirname(fileURLToPath(import.meta.url));
 const mime={'.glb':'model/gltf-binary','.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.ico':'image/x-icon'};
-export function createServer({file=process.env.BUBBY_STATE_FILE??path.join(homedir(),'.bubby','demo.json'),publicDir=path.join(root,'public')}={}) {
-  let state=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):initial();
+async function readAction(req) {
+  const fail = (status, message) => { throw Object.assign(new Error(message), {status}); };
+  if (req.headers['content-type']?.split(';')[0] !== 'application/json') fail(415, 'Expected JSON');
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > 32768) fail(413, 'Action too large');
+    chunks.push(chunk);
+  }
+  try { return JSON.parse(Buffer.concat(chunks).toString()); }
+  catch { return fail(400, 'Invalid JSON'); }
+}
+
+export function createServer({file=process.env.BUBBY_STATE_FILE??path.join(homedir(),'.bubby','demo.json'),publicDir=path.join(root,'public'),family}={}) {
+  let state=!family && (fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):initial());
+  const demo = family && createFamilyDemo(family);
   let codes=new Map();
   return http.createServer(async(req,res)=>{
     function json(code,value){res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(value))}
@@ -18,17 +34,18 @@ export function createServer({file=process.env.BUBBY_STATE_FILE??path.join(homed
       if(!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host)||req.headers.origin && req.headers.origin!=='http://'+host)return json(403,{error:'Local requests only'});
       const url=new URL(req.url,'http://'+host);
       if(url.pathname.startsWith('/api/')){
+        if (demo) {
+          if (!url.pathname.startsWith('/api/family/')) return json(404, {error:'Unknown route'});
+          const input = req.method === 'POST' ? await readAction(req) : undefined;
+          return json(200, demo(req.method, url.pathname, req.headers.authorization, input));
+        }
         if(req.method==='GET'){
           const view=structuredClone(state);roll(view,new Date());
           if(url.pathname==='/api/state')return json(200,{state:view});
           if(url.pathname==='/api/policy')return json(200,policy(view,url.searchParams.get('deviceId'),url.searchParams.get('target'),url.searchParams.get('kind')));
         }
         if(req.method!=='POST'||url.pathname!=='/api/action')return json(404,{error:'Unknown route'});
-        if(req.headers['content-type']?.split(';')[0]!=='application/json')return json(415,{error:'Expected JSON'});
-        const chunks=[];let size=0;
-        for await(const chunk of req){size+=chunk.length;if(size>32768)return json(413,{error:'Action too large'});chunks.push(chunk)}
-        let input;
-        try{input=JSON.parse(Buffer.concat(chunks).toString())}catch{return json(400,{error:'Invalid JSON'})}
+        const input = await readAction(req);
         const next=structuredClone(state), nextCodes=new Map(codes);
         roll(next,new Date());
         const extra=action(next,input,nextCodes);

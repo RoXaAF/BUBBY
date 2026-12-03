@@ -5,6 +5,7 @@ const lines = {
   drag: 'We’re on the move!',
   land: 'Ta-da! I landed!',
   wardrobe: 'A new look! Let me try it on.',
+  thinking: 'Let me think about that.',
 };
 
 export function roomDragPosition(start, delta, bounds) {
@@ -92,7 +93,7 @@ export function mountRoomMascot(scene) {
     button.addEventListener(type, event => end(event.pointerId, true));
   }
   button.addEventListener('click', event => {
-    if (suppressClick && event.detail > 0) { suppressClick = false; return; }
+    if (suppressClick && event.detail > 0) { suppressClick = false; event.preventDefault(); return; }
     react('tap');
   });
   new ResizeObserver(() => { if (tx || ty || grab) reset(); }).observe(scene);

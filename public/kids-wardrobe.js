@@ -160,3 +160,19 @@ export function renderWardrobe(container, onApply, onOutfit, mountPreview) {
   previewOutfit(false);
   return mountPreview?.(model);
 }
+
+// The family demo keeps both selections in preview until the child chooses to wear them.
+export function currentWardrobe() {
+  return {look:savedLook(),outfit:savedOutfit()};
+}
+
+export function wearWorkshopLook(look, outfit) {
+  activeLook = resolveWardrobeLook(look.id);
+  activeOutfit = resolveWardrobeOutfit(outfit.id);
+  applyWardrobe();
+  try {
+    localStorage.setItem(STORAGE_KEY,activeLook.id);
+    localStorage.setItem(OUTFIT_KEY,activeOutfit.id);
+    return true;
+  } catch { return false; }
+}

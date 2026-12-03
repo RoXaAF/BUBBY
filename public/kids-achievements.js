@@ -57,7 +57,7 @@ export function summarizeLearning(learning) {
   return {skills, badges};
 }
 
-export function renderAchievements(container, learning) {
+export function renderAchievements(container, learning, {showBadges = true} = {}) {
   const {skills, badges} = summarizeLearning(learning);
   const doc = container.ownerDocument;
   const make = (tag, text, className) => {
@@ -105,7 +105,8 @@ export function renderAchievements(container, learning) {
     );
     badgeList.append(card);
   }
-  wall.append(badgeTitle, badgeList, make('h3', 'What I’ve learned'));
+  if (showBadges) wall.append(badgeTitle, badgeList);
+  wall.append(make('h3', 'What I’ve learned'));
   if (!skills.length) {
     wall.append(make('p', 'Your wall is just getting started. Try a learning activity to see your progress here!', 'kr-card'));
   } else {

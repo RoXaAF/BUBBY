@@ -1,0 +1,99 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B1734">
+  <title>BUBBY Family Demo</title>
+  <link rel="stylesheet" href="/kids-room.css">
+  <link rel="stylesheet" href="/family.css">
+  <script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>
+  <script type="module" src="/family.js"></script>
+</head>
+<body>
+  <main id="parent" class="parent" hidden>
+    <header>
+      <p class="eyebrow">BUBBY family demo</p>
+      <h1>Parent dashboard</h1>
+      <p>Manage time and game rules for the two demo devices on this PC.</p>
+    </header>
+    <p id="parent-status" role="status">Connecting to BUBBY…</p>
+    <div id="devices" class="devices"></div>
+  </main>
+  <main id="child" class="child" hidden>
+    <header>
+      <h1 id="child-title" tabindex="-1">Hi, I’m BUBBY</h1>
+      <p id="child-budget" role="status">Connecting to BUBBY…</p>
+    </header>
+    <div class="pet-area">
+      <div class="room-props" aria-hidden="true"></div>
+      <button id="pet" class="kr-mascot-button" type="button" aria-label="Say hi to BUBBY">
+        <span class="kr-puppet"><span class="kr-model kr-room-model" data-workshop="still" data-look="mint" data-outfit="classic"></span></span>
+      </button>
+      <p class="kr-mascot-bubble" role="status" hidden></p>
+    </div>
+    <div class="companion-actions">
+      <button id="room-toggle" class="primary" type="button" aria-expanded="false" aria-controls="room">My room</button>
+      <button id="room-back" type="button" hidden>← My room</button>
+      <button id="help-start" type="button">Help with this</button>
+    </div>
+    <section id="room" aria-labelledby="child-title" hidden>
+      <nav class="room-menu" aria-label="Room destinations">
+        <button type="button" data-panel="wardrobe"><strong>Wardrobe</strong><span>Try a new look</span></button>
+        <button type="button" data-panel="diary"><strong>Diary desk</strong><span>Write in your diary</span></button>
+        <button type="button" data-panel="album"><strong>Trophy shelf</strong><span>Open your album</span></button>
+        <button type="button" data-panel="garden"><strong>Garden quest</strong><span>Explore the garden</span></button>
+        <button type="button" class="utility" data-panel="notepad">Homework help</button>
+        <button type="button" class="utility" data-panel="apps">Demo apps and sites</button>
+      </nav>
+      <div id="room-content" class="room-content" hidden>
+        <h2 id="panel-title" tabindex="-1"></h2>
+        <div id="room-panel"></div>
+      </div>
+    </section>
+  </main>
+  <p id="unavailable" class="unavailable" hidden role="alert">Open BUBBY from the desktop demo to get a local session.</p>
+  <template id="notepad-template">
+    <section class="homework-card" aria-label="Your homework">
+      <div id="problem-input" class="homework-card">
+        <label for="selection">Type or paste your problem. Highlight the part to share.</label>
+        <textarea id="selection" rows="3" maxlength="1500" placeholder="16 + 7 = ?"></textarea>
+        <div class="activity-actions"><button type="button" id="preview" class="primary">Help with this</button></div>
+      </div>
+      <div id="problem-view" class="homework-card" hidden>
+        <h3>Your selected problem</h3>
+        <p id="selected-problem"></p>
+      </div>
+      <p id="selection-status" class="notice" role="status"></p>
+      <dialog id="approval" aria-labelledby="approval-title">
+        <h3 id="approval-title">Share this with BUBBY?</h3>
+        <p id="approved-text"></p>
+        <form method="dialog" class="activity-actions">
+          <button value="cancel" autofocus>Cancel</button>
+          <button value="share" class="primary">Share selection</button>
+        </form>
+      </dialog>
+      <div id="hint-wrap" class="hint-wrap" hidden>
+        <div class="hint-mascot" aria-hidden="true"><span class="kr-model" id="hint-mascot" data-workshop="still"></span></div>
+        <div class="hint-bubble">
+          <h3>BUBBY’s hint</h3>
+          <p id="hint" role="status"></p>
+          <form id="attempt-form" hidden>
+            <label for="attempt">Your next try</label>
+            <input id="attempt" type="text" maxlength="120" required autocomplete="off">
+            <div class="activity-actions">
+              <button class="primary" type="submit">Try again</button>
+              <button type="button" id="another-hint">Another hint</button>
+            </div>
+          </form>
+          <div class="activity-actions">
+            <button type="button" id="edit-problem" hidden>Change selection</button>
+            <button type="button" id="cancel-hint">Cancel</button>
+          </div>
+          <p id="attempt-status" class="notice" role="status"></p>
+        </div>
+      </div>
+    </section>
+  </template>
+</body>
+</html>

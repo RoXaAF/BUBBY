@@ -6,7 +6,7 @@ const modelSource = () => source ??= new GLTFLoader().loadAsync('/assets/BUBBY%2
   .catch(error => { source = undefined; throw error; });
 
 const lookHues = {mint: null, sky: .57, lavender: .72, berry: .91, peach: .075};
-const reactionYaw = {hello: .24, tap: -.18, pickup: -.28, drag: .26, land: -.12, wardrobe: .25};
+const reactionYaw = {hello: .24, tap: -.18, pickup: -.28, drag: .26, land: -.12, wardrobe: .25, thinking: -.32};
 
 function costumeFor(id) {
   const group = new T.Group();
@@ -63,7 +63,7 @@ function releaseCostume(costume) {
 }
 
 export function mountKidsModel(host) {
-  let disposed = false, renderer, observer, attributes, costume, model;
+  let disposed = false, renderer, observer, attributes, costume, model, podium;
   const fallback = host.ownerDocument.createElement('span');
   fallback.className = 'kr-model-status';
   fallback.textContent = 'Loading 3D BUBBY…';
@@ -83,6 +83,12 @@ export function mountKidsModel(host) {
     const key = new T.DirectionalLight(0xfff0d7,2.05);
     key.position.set(-2,3,4);
     scene.add(key);
+    if (host.dataset.workshop === 'stage') {
+      podium = new T.Mesh(new T.CylinderGeometry(.42,.48,.11,48),
+        new T.MeshStandardMaterial({color:0x7970aa,roughness:.91}));
+      podium.position.y = -.60;
+      scene.add(podium);
+    }
 
     model = original.clone(true);
     const bounds = new T.Box3().setFromObject(model);
@@ -125,8 +131,8 @@ export function mountKidsModel(host) {
       if (!w || !h) return;
       renderer.setSize(w,h,false);
       camera.aspect = w/h;
-      camera.position.set(0,.15,Math.max(2.83,2.13/camera.aspect));
-      camera.lookAt(0,.09,0);
+      camera.position.set(0,.15,Math.max(podium ? 3.12 : 2.83,2.13/camera.aspect));
+      camera.lookAt(0,podium ? -.07 : .09,0);
       camera.updateProjectionMatrix();
       dirty = true;
     }
@@ -141,7 +147,8 @@ export function mountKidsModel(host) {
       const still = reduce();
       if (still && !dirty && pivot.rotation.y === 0) return;
       const motion = host.parentElement?.dataset.motion;
-      const current = reactionYaw[motion] || Math.sin(time / 1550) * .11;
+      const current = reactionYaw[motion] || (host.dataset.workshop ? -.12 : Math.sin(time / 1550) * .11);
+      if (host.dataset.workshop && !still && !dirty && Math.abs(current - pivot.rotation.y) < .002) return;
       pivot.rotation.y = still ? 0 : pivot.rotation.y + (current - pivot.rotation.y) * .12;
       renderer.render(scene,camera);
       dirty = false;
@@ -161,6 +168,10 @@ export function mountKidsModel(host) {
       });
       for (const material of materials) material.dispose();
       if (costume) releaseCostume(costume);
+      if (podium) {
+        podium.geometry.dispose();
+        podium.material.dispose();
+      }
       renderer.dispose();
       renderer.forceContextLoss();
     }
