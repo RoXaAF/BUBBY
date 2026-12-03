@@ -1,3 +1,6 @@
+import {renderDiary} from './kids-diary.js';
+import {renderAchievements} from './kids-achievements.js';
+import {applyWardrobe, renderWardrobe} from './kids-wardrobe.js';
 import {practice, practiceCards} from './practice.js';
 import {startGarden} from './garden.js';
 import {setCottageForBand, showCottageRooms} from './cottage.js';
@@ -14,7 +17,7 @@ const layoutPreviewRooms=overlay?null:setupCottagePreview(document.querySelector
 const arriveAtHouse=overlay||layoutPreviewRooms?null:setupHouseArrival(document.querySelector('.cottage-stage'));
 function notify(msg){$('notice').textContent=msg;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('notice').textContent='',4500)}
 async function api(type,data={}){const r=await fetch(type?'/api/action':'/api/state',type?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type,...data})}:{cache:'no-store'});const result=await r.json();if(!r.ok)throw Error(result.error||'Please try again.');state=result.state;return result}
-const open=(title,html)=>{stopSpeech();recognizer?.abort();$('modalTitle').textContent=title;panel.innerHTML=html;if(!modal.open)modal.showModal()};
+const open=(title,html)=>{modal.classList.remove('kr-dialog');stopSpeech();recognizer?.abort();$('modalTitle').textContent=title;panel.innerHTML=html;if(!modal.open)modal.showModal()};
 $('close').onclick=()=>modal.close();modal.onclose=()=>{if(!modal.open){recognizer?.abort();stopSpeech();panel.replaceChildren()}};
 window.addEventListener('unhandledrejection',e=>{notify(e.reason?.message||'Could not connect to the studio.');e.preventDefault()});
 let cloudTimer;
@@ -249,18 +252,19 @@ function preferences(){open('Companion settings','<label>Bubby mode<select id="m
 function profile(){open('Learner profile','<form id="pf"><p class="muted">Use a nickname on this shared device. Practice history stores daily totals. Questions and recordings are never saved.</p><label>Nickname<input id="name" maxlength="40" required></label><label>Age band<select id="band"><option value="5-7">5 to 7 years</option><option value="8-12">8 to 12 years</option></select></label><button class="primary">Save profile</button></form>');$('name').value=state.profile.name;$('band').value=state.profile.band;$('pf').onsubmit=async e=>{e.preventDefault();await api('profile',{name:$('name').value,band:$('band').value});modal.close();render()}}
 function render(){
  if(!state)return;
- const label={studio:'Learning studio',activities:'Activities',progress:'My progress',parents:'Parent dashboard',garden:'Count the garden'}[view];
+ const label={studio:'Learning studio',activities:'Activities',progress:'My progress',parents:'Parent dashboard',garden:'Count the garden',room:'My room'}[view];
  const houseHome=view==='studio'&&!overlay;
  $('crumb').innerHTML='My space　/　<b>'+label+'</b>';
  $('profile').textContent='✿　'+state.profile.name;
  $('studio').querySelector('.welcome h2').textContent=state.profile.name==='Learner'?'Hello, friend!':'Hello, '+state.profile.name+'!';
  document.body.classList.toggle('house-home',houseHome);
- document.body.classList.toggle('floatpet',!['studio','garden'].includes(view)&&!overlay);
- $('studio').hidden=view==='garden';
+ document.body.classList.toggle('floatpet',!['studio','garden','room'].includes(view)&&!overlay);
+ $('studio').hidden=['garden','room'].includes(view);
+ $('kids-room').hidden=view!=='room';
  $('garden').hidden=view!=='garden';
  $('activitySection').hidden=view!=='activities';
  $('all').hidden=true;
- $('other').hidden=['studio','activities','garden'].includes(view);
+ $('other').hidden=['studio','activities','garden','room'].includes(view);
  document.querySelectorAll('[data-view]').forEach(button=>{
   const active=button.dataset.view===(view==='garden'?'studio':view);
   button.classList.toggle('active',active);
@@ -306,11 +310,13 @@ function showGarden(){
 function navigate(){
  const previous=view;
  const route=location.hash.slice(1);
- const routes=overlay?['activities','parents','progress']:['activities','parents','progress','garden'];
+ const routes=overlay?['activities','parents','progress']:['activities','parents','progress','garden','room'];
  view=routes.includes(route)?route:'studio';
- if(view!==previous){stopSpeech();recognizer?.abort();setCottageMenu(false);closeCottageTutor()}
+ if(view!==previous){if(modal.open)modal.close();stopSpeech();recognizer?.abort();setCottageMenu(false);closeCottageTutor()}
  render();
  if(view==='garden'&&previous!=='garden')showGarden();
+ if(view==='room'&&previous!=='room')$('kr-room-title').focus();
+ if(previous==='room'&&view==='studio')$('kr-room-link').focus();
  if(previous==='garden'&&view!=='garden'){
   $('garden').replaceChildren();
   if(view==='studio')($('cottage-rooms').querySelector('[data-room="'+lastCottageRoom+'"]')||$('cottage-door')).focus();
@@ -325,6 +331,21 @@ document.querySelectorAll('[data-view]').forEach(button=>button.onclick=()=>{
 });
 onhashchange=navigate;
 $('profile').onclick=profile;
+const roomPanels={
+ diary:['My diary',renderDiary],
+ achievements:['Achievement wall',target=>renderAchievements(target,state.learning)],
+ wardrobe:['Wardrobe',target=>renderWardrobe(target,applyWardrobe)]
+};
+for(const trigger of document.querySelectorAll('[data-kr-open]')){
+ trigger.addEventListener('click',()=>{
+  if(!state||overlay||view!=='room')return;
+  const [title,renderPanel]=roomPanels[trigger.dataset.krOpen];
+  open(title,'');
+  modal.classList.add('kr-dialog');
+  renderPanel(panel);
+  $('close').focus();
+ });
+}
 $('mascot').onclick=tutor;
 $('cottage-door').onclick=()=>{
  lastCottageRoom=undefined;
@@ -347,6 +368,7 @@ document.addEventListener('keydown',event=>{
  }
 });
 window.addEventListener('storage',e=>{
+ if(e.key==='bubby.room.look.v1'||e.key===null)applyWardrobe({reload:true});
  if(e.key==='bubby-mode'||e.key==='bubby-reduce'){
   settings.mode=localStorage.getItem('bubby-mode')||'visible';settings.reduce=localStorage.getItem('bubby-reduce')==='true';
   if(settings.mode==='quiet'||settings.mode==='hidden')stopSpeech();
@@ -354,7 +376,7 @@ window.addEventListener('storage',e=>{
  }
 });
 if(overlay)trackOverlayBounds(modal,[$('mascot'),$('petmenu'),$('restore')]);
-document.documentElement.classList.toggle('overlay',overlay);mountTutor($('meadow-tutor'),true);apply();setInterval(()=>{if(settings.mode==='tucked'&&!settings.reduce&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.body.classList.add('peek');setTimeout(()=>document.body.classList.remove('peek'),2000)}},25000);
+document.documentElement.classList.toggle('overlay',overlay);mountTutor($('meadow-tutor'),true);apply();applyWardrobe();setInterval(()=>{if(settings.mode==='tucked'&&!settings.reduce&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.body.classList.add('peek');setTimeout(()=>document.body.classList.remove('peek'),2000)}},25000);
 import('./companion.js').then(m=>m.companion($('mascot'),settings)).catch(()=>{$('mascot').title='Sprite mode: 3D rendering is unavailable.'});
 const openingHouse=Boolean(arriveAtHouse)&&['','#studio'].includes(location.hash);
 const finishLoading=overlay?null:startLoadingScreen(settings.reduce);

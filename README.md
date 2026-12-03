@@ -25,6 +25,12 @@ For the browser-only studio, use `npm start` and open [BUBBY](http://127.0.0.1:4
 
 The server binds to loopback and stores local demo state at `%USERPROFILE%\.bubby\demo.json`. It stores learning summaries, settings and device activity. Tutor requests and microphone audio are excluded from that file. The tutor uses local lesson logic and voice input depends on on-device speech recognition support.
 
+## My room
+
+Open **My room** from the learning studio. The desk opens **My diary** for quick notes and diary entries. The wardrobe changes BUBBY’s color, and the achievement wall shows practice, correct answers, and milestones from existing activities. A retry is not counted as a win.
+
+The diary and wardrobe are stored in the current browser or app profile, not synced. Diary text does not enter tutor requests, the parent dashboard, or server data. This prototype does not password-protect the diary or separate multiple children's local content on a shared browser profile.
+
 ## Android build
 
 From Windows, run `powershell.exe -NoProfile -File android/build-apk.ps1` with Android SDK 35, Build Tools 36.0.0, and JDK 21 installed. The script accepts explicit `-Sdk` and `-Jdk` paths and puts the signed debug APK at `android/build/outputs/apk/debug/bubby-debug.apk`. See [Android setup](android/README.md) for the device workflow.

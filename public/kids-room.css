@@ -1,0 +1,44 @@
+.kr-room-link,.kr-back{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;color:#29452f;font-weight:800;text-decoration:none}
+.kr-room-link{display:none}
+.house-home .kr-room-link{display:inline-flex;position:absolute;z-index:3;top:calc(var(--home-toolbar-height) + 10px);right:clamp(12px,4vw,55px);padding:0 15px;border:1px solid #c7b48b;border-radius:20px;background:#fff2d6;box-shadow:0 3px 0 #84674747}
+.kr-room-link:hover,.kr-back:hover{text-decoration:underline}
+.kr-room{width:min(100%,1000px);margin:0 auto;padding-top:clamp(15px,3vw,40px)}
+.kr-room-heading{display:grid;gap:6px;padding:0 0 16px}
+.kr-room-heading h1{font-size:clamp(36px,6vw,62px)}
+.kr-room-heading>p:last-child{color:#405f50}
+.kr-kicker{font:800 11px/1.5 system-ui;letter-spacing:.13em;color:#466151}
+.kr-scene{position:relative;isolation:isolate;overflow:hidden;border:1px solid #a48f6b;border-radius:clamp(14px,3vw,28px);background:#8cbaad;box-shadow:0 12px 30px #4e573128}
+.kr-room-art{display:block;width:100%;height:auto}
+.kr-room-mascot{position:absolute;bottom:6%;left:49%;width:17%;aspect-ratio:1;object-fit:contain;filter:var(--bubby-look-filter,none);pointer-events:none}
+#mascot:not(:hover),#mascot:hover{filter:var(--bubby-look-filter,none)}
+.cottage-peek img,.tutor-reply [data-pose]{filter:var(--bubby-look-filter,none)}
+.kr-hotspot{position:absolute;display:inline-flex;justify-content:center;align-items:center;gap:.45rem;transform:translate(-50%,-50%);min-height:44px;text-align:center;padding:7px 13px;border:2px solid #a46b46;border-radius:17px;background:#fff4da;color:#4d3626;white-space:nowrap;font-weight:850;font-size:clamp(11px,1.8vw,16px);box-shadow:0 3px 0 #784f41a0,0 5px 12px #50322340}
+.kr-desk{left:18%;top:67%}.kr-wall{left:49%;top:37%}.kr-cupboard{left:82%;top:48%}
+.kr-hotspot span{font-size:1.16em}
+.kr-dialog{width:min(620px,96vw);padding:clamp(14px,3vw,25px);border:1px solid #c0ae85;background:#fff5e0}
+.kr-dialog :is(button,input,select){min-height:44px}
+.kr-dialog textarea{min-height:106px;resize:vertical}
+.kr-dialog .kr-stack{display:grid;gap:13px}
+.kr-dialog .kr-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.kr-dialog .kr-card{background:#fffaed;border:1px solid #d5c6a9;border-radius:14px;padding:13px;overflow-wrap:anywhere}
+.kr-dialog .kr-note{white-space:pre-wrap;overflow-wrap:anywhere}
+.kr-dialog :is(.kr-badges,.kr-skills){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;padding:0;margin:0;list-style:none}
+.kr-dialog .kr-badge[data-earned="true"]{border:2px solid #8e9f65;background:#f0f3db}
+.kr-dialog .kr-badge[data-earned="false"]{background:#faf1df}
+.kr-dialog :is(.kr-badge-icon,.kr-skill-icon){display:inline-block;font-size:1.45rem}
+.kr-dialog .kr-badge-status{display:inline-block;padding:2px 6px;border-radius:8px;background:#f5e7c9;font-weight:750}
+.kr-dialog .kr-look-preview{display:grid;place-items:center;gap:5px;border-radius:16px;background:radial-gradient(ellipse,#fcf8de,#dcebd5);margin:0;padding:10px}
+.kr-dialog .kr-look-portrait{width:min(140px,50%);height:140px;object-fit:contain}
+.kr-dialog .kr-look-caption{font-weight:850}
+.kr-dialog .kr-look-options{border:0;padding:0;min-width:0;margin:0}
+.kr-dialog .kr-look-swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:6px}
+.kr-dialog .kr-look-swatch{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-height:44px;margin:0;padding:8px;cursor:pointer;background:#fffaed;border:2px solid #e1d3b9;border-radius:12px}
+.kr-dialog .kr-look-swatch input{width:auto;min-height:0;margin:0;accent-color:#416353}
+.kr-dialog .kr-look-swatch:has(input:checked){border-color:#5a795e;background:#e6efda}
+.kr-dialog .kr-look-dot{display:inline-block;width:20px;height:20px;border:1px solid #4d554866;border-radius:50%;background:var(--kr-swatch)}
+.kr-dialog .kr-reset-look{justify-self:start}
+@media (max-width:460px){
+ .kr-hotspot{padding:5px 6px;min-height:44px;gap:3px;border-width:1px}
+ .kr-desk{left:16.5%}.kr-cupboard{left:85%}
+ .kr-room-link{font-size:.87rem}
+}

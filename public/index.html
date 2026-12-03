@@ -1,4 +1,4 @@
-﻿<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#163e32"><script>if(new URLSearchParams(location.search).get("overlay")==="1")document.documentElement.classList.add("overlay")</script><title>Bubby · Learning studio</title><link rel="icon" href="/bubby.webp"><link rel="stylesheet" href="/studio.css"><script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script></head><body>
+﻿<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#163e32"><script>if(new URLSearchParams(location.search).get("overlay")==="1")document.documentElement.classList.add("overlay")</script><title>Bubby · Learning studio</title><link rel="icon" href="/bubby.webp"><link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/kids-room.css"><script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script></head><body>
 <div id="studio-loader" hidden>
   <canvas aria-hidden="true"></canvas>
   <div class="loading-message" role="status"><img class="loading-wordmark" src="/assets/bubby-wordmark.webp" alt="BUBBY™"><p>Loading your studio…</p></div>
@@ -30,9 +30,9 @@
   </svg>
   <svg class="arrival-tree arrival-tree-right" viewBox="0 0 600 920" preserveAspectRatio="none"><use href="#arrival-forest" transform="translate(600 0) scale(-1 1)"/></svg>
 </div>
-<aside id="app-menu"><a class="brand" href="#studio" aria-label="BUBBY™ Learning studio"><img class="brand-mascot" src="/bubby.webp" alt=""><img class="brand-wordmark" src="/assets/bubby-wordmark.webp" alt=""></a><small>MY SPACE</small><nav><button data-view="studio">☀ <b>Learning studio</b></button><button data-view="activities">♧ <b>Activities</b></button><button data-view="progress">▥ <b>My progress</b></button></nav><div class="railbottom"><small>FAMILY</small><button data-view="parents">⌂ <b>Parent dashboard</b></button><button id="settings">⚙ <b>Studio settings</b></button></div></aside>
+<aside id="app-menu"><a class="brand" href="#studio" aria-label="BUBBY™ Learning studio"><img class="brand-mascot" src="/bubby.webp" alt=""><img class="brand-wordmark" src="/assets/bubby-wordmark.webp" alt=""></a><small>MY SPACE</small><nav><button data-view="studio">☀ <b>Learning studio</b></button><button data-view="activities">♧ <b>Activities</b></button><button data-view="progress">▥ <b>My progress</b></button><button data-view="room"><span aria-hidden="true">⌑</span> <b>My room</b></button></nav><div class="railbottom"><small>FAMILY</small><button data-view="parents">⌂ <b>Parent dashboard</b></button><button id="settings">⚙ <b>Studio settings</b></button></div></aside>
 <main><header class="app-header"><button id="cottage-menu" aria-label="Menu" aria-expanded="false" aria-controls="app-menu"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button><img class="home-wordmark" src="/assets/bubby-wordmark.webp" alt="BUBBY™"><span id="crumb">My space　/　<b>Learning studio</b></span><button class="profile" id="profile">✿　My profile</button></header>
-<section id="studio"><h1 class="cottage-title" tabindex="-1">Bubby’s activity house</h1>
+<section id="studio"><a class="kr-room-link" id="kr-room-link" href="#room"><span aria-hidden="true">⌑</span> My room</a><h1 class="cottage-title" tabindex="-1">Bubby’s activity house</h1>
 <div class="meadow">
   <div id="house-options" class="house-options" hidden aria-label="Compare house designs">
     <button type="button" data-previous aria-label="Previous house">‹</button>
@@ -139,7 +139,21 @@
     <div id="meadow-tutor"></div>
   </div>
 </div></section>
-<section id="activitySection"><div class="sectionhead"><div><div class="eyeline"><i></i> PLAY &amp; PRACTICE</div><h2>Activity corner</h2></div><button class="link" id="all">All activities　→</button></div><div class="cards" id="cards"></div></section><section id="garden" hidden aria-labelledby="garden-title"></section><section id="other" hidden></section><div class="dock" hidden><button id="restore" aria-label="Restore Bubby">Show Bubby</button></div></main>
+<section id="activitySection"><div class="sectionhead"><div><div class="eyeline"><i></i> PLAY &amp; PRACTICE</div><h2>Activity corner</h2></div><button class="link" id="all">All activities　→</button></div><div class="cards" id="cards"></div></section><section id="garden" hidden aria-labelledby="garden-title"></section><section id="kids-room" class="kr-room" hidden aria-labelledby="kr-room-title">
+  <div class="kr-room-heading">
+    <a class="kr-back" href="#studio">← Learning studio</a>
+    <p class="kr-kicker">A LITTLE SPACE OF YOUR OWN</p>
+    <h1 id="kr-room-title" tabindex="-1">My room</h1>
+    <p>Write at your desk, dress up Bubby, or see what you’ve learned.</p>
+  </div>
+  <div class="kr-scene" role="group" aria-label="Things to do in your room">
+    <img class="kr-room-art" src="/assets/bubby-kids-room.svg" alt="">
+    <img class="kr-room-mascot" src="/assets/bubby-pose-idle.webp" alt="">
+    <button class="kr-hotspot kr-desk" data-kr-open="diary"><span aria-hidden="true">📔</span> My diary</button>
+    <button class="kr-hotspot kr-wall" data-kr-open="achievements"><span aria-hidden="true">🏅</span> Achievement wall</button>
+    <button class="kr-hotspot kr-cupboard" data-kr-open="wardrobe"><span aria-hidden="true">👕</span> Wardrobe</button>
+  </div>
+</section><section id="other" hidden></section><div class="dock" hidden><button id="restore" aria-label="Restore Bubby">Show Bubby</button></div></main>
 <template id="tutor-template">
   <div class="tutor-ui">
     <div class="tutor-reply" data-reply-card hidden>
