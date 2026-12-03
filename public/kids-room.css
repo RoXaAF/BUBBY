@@ -27,7 +27,6 @@
 .kr-dialog :is(.kr-badge-icon,.kr-skill-icon){display:inline-block;font-size:1.45rem}
 .kr-dialog .kr-badge-status{display:inline-block;padding:2px 6px;border-radius:8px;background:#f5e7c9;font-weight:750}
 .kr-dialog .kr-look-preview{display:grid;place-items:center;gap:5px;border-radius:16px;background:radial-gradient(ellipse,#fcf8de,#dcebd5);margin:0;padding:10px}
-.kr-dialog .kr-look-portrait{width:min(140px,50%);height:140px;object-fit:contain}
 .kr-dialog .kr-look-caption{font-weight:850}
 .kr-dialog .kr-look-options{border:0;padding:0;min-width:0;margin:0}
 .kr-dialog .kr-look-swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:6px}
@@ -49,9 +48,10 @@
 .kr-mascot-button[data-held]{cursor:grabbing;z-index:3}
 .kr-hotspot{z-index:2}
 .kr-puppet,.kr-dressing-stand{position:relative;display:block;width:100%;aspect-ratio:220/269;transform-origin:50% 99%}
-.kr-room-mascot,.kr-costume,.kr-dialog .kr-look-portrait{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
-.kr-room-mascot{filter:var(--bubby-look-filter,none)}
-.kr-costume[hidden],.kr-mascot-bubble[hidden]{display:none}
+.kr-model{display:block;position:absolute;inset:0;pointer-events:none}
+.kr-model canvas{display:block;width:100%;height:100%}
+.kr-model-status{display:grid;place-items:center;height:100%;color:#385443;font-size:clamp(.65rem,1.3vw,.87rem);text-align:center}
+.kr-mascot-bubble[hidden]{display:none}
 .kr-mascot-bubble{position:absolute;z-index:4;right:4%;bottom:4%;max-width:38%;margin:0;padding:7px 10px;border:1px solid #ae9063;border-radius:13px 13px 3px 13px;background:#fff9e9;color:#3b4e39;font-weight:800;font-size:clamp(.65rem,1.8vw,1rem);pointer-events:none}
 .kr-room-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#405f50;margin:12px 0}
 .kr-room-footer button{min-height:44px}

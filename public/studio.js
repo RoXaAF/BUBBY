@@ -14,14 +14,28 @@ const $=id=>document.getElementById(id), panel=$('panel'),modal=$('modal'),overl
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let state,view='studio',toastTimer,speechId=0,recognizer,parentView=false,gardenAmount=5,lastCottageRoom;
 const roomMascot=mountRoomMascot(document.querySelector('.kr-scene'));
-let outfitChanged=false;
+let outfitChanged=false, unmountRoomModel, unmountRoomPanel;
+function mountKidsModel(host){
+ let disposed=false, cleanup;
+ import('./kids-mascot-3d.js').then(module=>{
+  if(!disposed)cleanup=module.mountKidsModel(host);
+ }).catch(()=>{
+  if(!disposed){
+   const status=document.createElement('span');
+   status.className='kr-model-status';
+   status.textContent='3D BUBBY is unavailable on this device.';
+   host.replaceChildren(status);
+  }
+ });
+ return ()=>{disposed=true;cleanup?.();host.replaceChildren()};
+}
 const settings={mode:localStorage.getItem('bubby-mode')||'visible',reduce:localStorage.getItem('bubby-reduce')==='true',thinking:false};
 const layoutPreviewRooms=overlay?null:setupCottagePreview(document.querySelector('.cottage'));
 const arriveAtHouse=overlay||layoutPreviewRooms?null:setupHouseArrival(document.querySelector('.cottage-stage'));
 function notify(msg){$('notice').textContent=msg;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('notice').textContent='',4500)}
 async function api(type,data={}){const r=await fetch(type?'/api/action':'/api/state',type?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type,...data})}:{cache:'no-store'});const result=await r.json();if(!r.ok)throw Error(result.error||'Please try again.');state=result.state;return result}
-const open=(title,html)=>{modal.classList.remove('kr-dialog');delete modal.dataset.krScene;stopSpeech();recognizer?.abort();$('modalTitle').textContent=title;panel.innerHTML=html;if(!modal.open)modal.showModal()};
-$('close').onclick=()=>modal.close();modal.onclose=()=>{if(!modal.open){recognizer?.abort();stopSpeech();panel.replaceChildren();if(outfitChanged&&view==='room')roomMascot.react('wardrobe');outfitChanged=false}};
+const open=(title,html)=>{unmountRoomPanel?.();unmountRoomPanel=undefined;modal.classList.remove('kr-dialog');delete modal.dataset.krScene;stopSpeech();recognizer?.abort();$('modalTitle').textContent=title;panel.innerHTML=html;if(!modal.open)modal.showModal()};
+$('close').onclick=()=>modal.close();modal.onclose=()=>{if(!modal.open){recognizer?.abort();stopSpeech();unmountRoomPanel?.();unmountRoomPanel=undefined;panel.replaceChildren();if(outfitChanged&&view==='room')roomMascot.react('wardrobe');outfitChanged=false}};
 window.addEventListener('unhandledrejection',e=>{notify(e.reason?.message||'Could not connect to the studio.');e.preventDefault()});
 let cloudTimer;
 function stopSpeech(){
@@ -318,7 +332,8 @@ function navigate(){
  if(view!==previous){if(modal.open)modal.close();stopSpeech();recognizer?.abort();setCottageMenu(false);closeCottageTutor()}
  render();
  if(view==='garden'&&previous!=='garden')showGarden();
- if(view==='room'&&previous!=='room'){roomMascot.reset();$('kr-room-title').focus();roomMascot.react('hello')}
+ if(view==='room'&&previous!=='room'){unmountRoomModel=mountKidsModel(document.querySelector('.kr-room-model'));roomMascot.reset();$('kr-room-title').focus();roomMascot.react('hello')}
+ if(previous==='room'&&view!=='room'){unmountRoomModel?.();unmountRoomModel=undefined}
  if(previous==='room'&&view==='studio')$('kr-room-link').focus();
  if(previous==='garden'&&view!=='garden'){
   $('garden').replaceChildren();
@@ -337,7 +352,7 @@ $('profile').onclick=profile;
 const roomPanels={
  diary:['My diary',renderDiary],
  achievements:['Achievement wall',target=>renderAchievements(target,state.learning)],
- wardrobe:['Wardrobe',target=>renderWardrobe(target,undefined,()=>{outfitChanged=true})],
+ wardrobe:['Wardrobe',target=>renderWardrobe(target,undefined,()=>{outfitChanged=true},mountKidsModel)],
  journal:['Learning journal',target=>renderLearningJournal(target,state.learning)]
 };
 for(const trigger of document.querySelectorAll('[data-kr-open]')){
@@ -347,7 +362,7 @@ for(const trigger of document.querySelectorAll('[data-kr-open]')){
   open(title,'');
   modal.classList.add('kr-dialog');
   modal.dataset.krScene=trigger.dataset.krOpen;
-  renderPanel(panel);
+  unmountRoomPanel=renderPanel(panel);
   $('close').focus();
  });
 }

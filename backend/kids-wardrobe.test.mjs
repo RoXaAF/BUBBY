@@ -39,16 +39,17 @@ test('restores a saved wardrobe look; a swatch updates the preview and mascot; r
   renderWardrobe(container, look => applied.push(look.id));
   const controls = descend(container);
   const radio = id => controls.find(node => node.tag === 'input' && node.value === id);
-  const portrait = controls.find(node => node.tag === 'img');
+  const model = controls.find(node => node.className?.includes('kr-wardrobe-model'));
+  assert.equal(controls.some(node => node.tag === 'img'), false);
   const reset = controls.find(node => node.textContent === 'Restore classic mint');
   assert.equal(radio('sky').checked, true);
-  assert.notEqual(portrait.style.filter, 'none');
+  assert.equal(model.dataset.look, 'sky');
 
   radio('berry').checked = true;
   radio('berry').events.change();
   assert.equal(memory.get(key), 'berry');
   assert.equal(document.body.dataset.bubbyLook, 'berry');
-  assert.equal(document.body.style['--bubby-look-filter'], portrait.style.filter);
+  assert.equal(model.dataset.look, 'berry');
   assert.equal(radio('sky').checked, false);
 
   reset.events.click();
@@ -78,12 +79,16 @@ test('outfits preview without saving; wear persists across a wardrobe reload', a
   const {container, memory} = fixture();
   const key = 'bubby.room.outfit.v1';
   const {applyWardrobe, renderWardrobe} = await import(moduleUrl + '#outfits');
-  const costume = new document.body.constructor('img');
-  document.querySelector = () => costume;
+  const roomModel = new document.body.constructor('span');
+  document.querySelector = () => roomModel;
   applyWardrobe();
   assert.equal(document.body.dataset.bubbyOutfit, 'classic');
   let equipped = 0;
-  renderWardrobe(container, undefined, () => equipped++);
+  const cleanup = () => {};
+  assert.equal(renderWardrobe(container, undefined, () => equipped++, host => {
+    assert.match(host.className, /kr-wardrobe-model/);
+    return cleanup;
+  }), cleanup);
   const controls = descend(container);
   const stargazer = controls.find(node => node.tag === 'button' && node.children.some(child => child.textContent === 'Stargazer'));
   const wear = controls.find(node => node.textContent === 'Wear outfit');
@@ -92,11 +97,11 @@ test('outfits preview without saving; wear persists across a wardrobe reload', a
   assert.equal(stargazer.attributes['aria-pressed'], 'true');
   assert.equal(wear.disabled, false);
   assert.equal(memory.has(key), false);
-  assert.equal(costume.hidden, true);
+  assert.equal(roomModel.dataset.outfit, 'classic');
+  assert.equal(controls.find(node => node.className?.includes('kr-wardrobe-model')).dataset.outfit, 'stargazer');
   wear.events.click();
   assert.equal(memory.get(key), 'stargazer');
-  assert.match(costume.src, /stargazer/);
-  assert.equal(costume.hidden, false);
+  assert.equal(roomModel.dataset.outfit, 'stargazer');
   assert.equal(equipped, 1);
   applyWardrobe({reload: true});
   assert.equal(document.body.dataset.bubbyOutfit, 'stargazer');

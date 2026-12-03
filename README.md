@@ -48,7 +48,8 @@ The Windows rule test uses its own temporary data and starts a native demo game 
 ### My room
 
 Open **My room** from the learning studio. Tap BUBBY for a reaction, or hold and
-drag the mascot around the room. Open the **Wardrobe** to change colors or
+drag the 3D mascot around the room. The room and wardrobe use the same GLB model,
+with no 2D mascot fallback. Open the **Wardrobe** to change colors or
 preview a costume; **Wear outfit** saves that costume in this browser and shows
 it on the room mascot. **Achievement wall** shows badges and a gallery of
 practiced topics. **Learning journal** breaks down attempts by topic. The
