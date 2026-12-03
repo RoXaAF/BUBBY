@@ -97,5 +97,5 @@ export function mountRoomMascot(scene) {
     react('tap');
   });
   new ResizeObserver(() => { if (tx || ty || grab) reset(); }).observe(scene);
-  return {react, reset};
+  return {react, reset, position, offset:() => ({x:tx,y:ty})};
 }

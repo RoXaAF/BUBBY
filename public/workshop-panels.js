@@ -5,6 +5,61 @@ import {mountWorkshopProp} from './workshop-props.js';
 
 const el = (tag,text) => Object.assign(document.createElement(tag),{textContent:text});
 
+function conversationReply(text) {
+  const words = text.toLowerCase();
+  if (/\b(sad|upset|worried|scared|lonely)\b/.test(words)) return 'I’m glad you told me. Want to tell me a little more about how you feel?';
+  if (/\b(happy|excited|great)\b/.test(words)) return 'That sounds good! What made you feel that way?';
+  if (/\b(hi|hello|hey)\b/.test(words)) return 'Hi, friend! What was one fun thing you did today?';
+  if (/\b(how are you|how do you feel)\b/.test(words)) return 'I’m feeling curious today. How are you feeling?';
+  if (/\b(garden|plant|flower)\b/.test(words)) return 'I like watching plants grow. What would you grow in your own garden?';
+  if (/\b(school|homework|math|help)\b/.test(words) || /\d\s*[+×*\-/]\s*\d/.test(words)) {
+    return 'We can work through a problem together in Homework help. What part feels tricky?';
+  }
+  if (/\b(thanks|thank you|bye|goodbye)\b/.test(words)) return 'See you around, friend!';
+  return 'I can chat about your day, how you feel, or the garden. Which would you like to talk about?';
+}
+
+export function mountConversation(panel, messages, openHomework) {
+  const log = el('ol','');
+  log.className = 'bubby-messages';
+  log.setAttribute('role','log');
+  log.setAttribute('aria-label','Messages');
+  const form = el('form','');
+  form.className = 'bubby-message-form';
+  const label = el('label','Your message');
+  label.htmlFor = 'bubby-message';
+  const field = Object.assign(el('input',''), {id:'bubby-message', type:'text', maxLength:300, autocomplete:'off',required:true});
+  const send = el('button','Send');
+  send.type = 'submit';
+  const homework = el('button','Homework help');
+  homework.type = 'button';
+  homework.onclick = openHomework;
+  form.append(label,field,send,homework);
+  panel.append(el('p','This local chat stays in this window.'),log,form);
+  function addMessage({speaker,text}) {
+    const row = el('li','');
+    row.append(el('strong',speaker),el('p',text));
+    log.append(row);
+  }
+  for (const message of messages) addMessage(message);
+  form.onsubmit = event => {
+    event.preventDefault();
+    const text = field.value.trim();
+    if (!text) return;
+    const turn = [{speaker:'You',text},{speaker:'BUBBY',text:conversationReply(text)}];
+    messages.push(...turn);
+    if (messages.length > 41) {
+      messages.splice(1,2);
+      log.children[1].remove();
+      log.children[1].remove();
+    }
+    turn.forEach(addMessage);
+    log.scrollTop = log.scrollHeight;
+    field.value = '';
+    field.focus();
+  };
+}
+
 export function mountHomework(panel,{api,note,updateNote,poll}) {
   const $ = id => panel.querySelector('#'+id);
   panel.append(document.getElementById('notepad-template').content.cloneNode(true));

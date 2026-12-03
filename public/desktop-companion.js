@@ -8,12 +8,18 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const send = (action, data) => desktop?.companionAction(action,data);
 const clips = {idle:'Idle',walk:'Walk',wave:'Wave',pickup:'Surprised',drag:'Surprised',land:'Happy hop',tickle:'Celebrate'};
 let motion = {name:'idle',facing:0};
+const voiceLabels = {listening:'Listening…',speaking:'Speaking…',denied:'Microphone access declined',unavailable:'Windows microphone unavailable','no-speech':'BUBBY did not hear a question'};
+let voiceState = 'idle';
+desktop?.onVoiceState(state => {
+  voiceState = state;
+  output.textContent = voiceLabels[state] ?? '';
+});
 
 desktop?.onCompanionMotion(next => {
   if (!Object.hasOwn(clips,next.name)) return;
   motion = next;
   mascot.dataset.motion = next.name;
-  output.textContent = next.name === 'tickle' ? 'Hee hee!' : '';
+  output.textContent = voiceLabels[voiceState] ?? (next.name === 'tickle' ? 'Hee hee!' : '');
 });
 reduced.addEventListener('change', () => send('reduce',reduced.matches));
 send('ready',reduced.matches);
@@ -64,7 +70,7 @@ function release(event,action) {
 mascot.addEventListener('pointerup', event => release(event,'drop'));
 mascot.addEventListener('pointercancel', event => release(event,'cancel'));
 mascot.addEventListener('lostpointercapture', event => release(event,'cancel'));
-mascot.addEventListener('click', event => { if (event.detail === 0) send('room'); });
+mascot.addEventListener('click', event => { if (event.detail === 0) send('choices'); });
 mascot.addEventListener('contextmenu', event => { event.preventDefault(); send('menu'); });
 
 async function mount() {

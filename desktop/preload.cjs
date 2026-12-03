@@ -19,12 +19,15 @@ contextBridge.exposeInMainWorld('bubbyDesktop', {
     ipcRenderer.send('bubby:demo-room', open);
   },
   onDemoRoomOpen(callback) {
-    ipcRenderer.on('bubby:open-room', () => callback());
+    ipcRenderer.on('bubby:open-room', (_event, destination) => callback(destination));
   },
   companionAction(action, data) {
     ipcRenderer.send('bubby:desktop-companion', action, data);
   },
   onCompanionMotion(callback) {
     ipcRenderer.on('bubby:desktop-motion', (_event, motion) => callback(motion));
+  },
+  onVoiceState(callback) {
+    ipcRenderer.on('bubby:voice-state', (_event, state) => callback(state));
   }
 });

@@ -1,10 +1,11 @@
 import {mountRoomMascot} from './kids-mascot.js';
+import {mountRoomAnchors} from './room-anchors.js';
 import {mountKidsModel} from './kids-mascot-3d.js';
 import {applyWardrobe} from './kids-wardrobe.js';
 import {renderWorkshopWardrobe} from './workshop-wardrobe.js';
 import {mountWorkshopProp} from './workshop-props.js';
 import {renderDiary} from './kids-diary.js';
-import {mountHomework, renderWorkshopAlbum} from './workshop-panels.js';
+import {mountConversation, mountHomework, renderWorkshopAlbum} from './workshop-panels.js';
 
 const $ = id => document.getElementById(id);
 const role = new URLSearchParams(location.search).get('role');
@@ -203,8 +204,9 @@ function childCompanion() {
   const mascot = mountRoomMascot(document.querySelector('.pet-area'));
   applyWardrobe();
   mountKidsModel(document.querySelector('.kr-room-model'));
-  const names = {notepad:'Homework help',wardrobe:'Wardrobe',album:'Achievement album',diary:'My diary',garden:'The Thirsty Garden',apps:'Demo apps and sites'};
-  let cleanup, cleanupRoom, active, revision = 0, note = '', appFeedback;
+  const names = {talk:'Talk to BUBBY',notepad:'Homework help',wardrobe:'Wardrobe',album:'Achievement album',diary:'My diary',garden:'The Thirsty Garden',apps:'Demo apps and sites'};
+  const messages = [{speaker:'BUBBY',text:'Hi, friend! How’s your day going?'}];
+  let cleanup, cleanupRoom, cleanupAnchors, active, revision = 0, note = '', appFeedback;
   let tutorQueue = Promise.resolve();
   const tutorApi = action => {
     const response = tutorQueue.then(() => api(action));
@@ -212,6 +214,7 @@ function childCompanion() {
     return response;
   };
   const renderers = {
+    talk() { mountConversation(panel,messages,() => show('notepad')); },
     notepad() {
       return mountHomework(panel,{api:tutorApi,note,updateNote:value=>{note=value;},poll});
     },
@@ -364,18 +367,26 @@ function childCompanion() {
     $('child-title').textContent = open ? 'My room' : 'Hi, I’m BUBBY';
     if (open !== isOpen) desktop?.setDemoRoomOpen(open);
     if (open) {
-      if (!isOpen) cleanupRoom = mountWorkshopProp(document.querySelector('.room-props'),'room');
+      if (!isOpen) {
+        cleanupRoom = mountWorkshopProp(document.querySelector('.room-props'),'room');
+        document.querySelector('.room-anchors').hidden = false;
+        cleanupAnchors = mountRoomAnchors(document.querySelector('.pet-area'),mascot);
+      }
       show(name);
     } else {
       show(undefined,{focus:false});
       cleanupRoom?.();
       cleanupRoom = undefined;
+      cleanupAnchors?.();
+      cleanupAnchors = undefined;
+      document.querySelector('.room-anchors').hidden = true;
       $('room-toggle').focus();
     }
   }
   $('room-toggle').onclick = () => room($('room').hidden);
-  desktop?.onDemoRoomOpen(() => {
-    if ($('room').hidden) room(true);
+  desktop?.onDemoRoomOpen(destination => {
+    const name = destination === 'talk' ? 'talk' : undefined;
+    if ($('room').hidden || active !== name) room(true,name);
   });
   $('room-back').onclick = () => {
     const previous = active;

@@ -1,5 +1,104 @@
 const assert = require('node:assert/strict');
+const {execFile} = require('node:child_process');
+const {writeFileSync} = require('node:fs');
 const {setTimeout: delay} = require('node:timers/promises');
+const {promisify} = require('node:util');
+const {BrowserWindow, nativeImage} = require('electron');
+const {choiceShape} = require('./companion.cjs');
+
+async function pressWindowsIcon(window, offset) {
+  const handle = window.getNativeWindowHandle().readUInt32LE();
+  await promisify(execFile)('powershell.exe',['-NoProfile','-NonInteractive','-Command',`
+$ErrorActionPreference='Stop'
+Add-Type @'
+using System;
+using System.Runtime.InteropServices;
+public static class BubbyIconMouse {
+  [StructLayout(LayoutKind.Sequential)] public struct Point { public int X,Y; }
+  [StructLayout(LayoutKind.Sequential)] public struct Rect { public int Left,Top,Right,Bottom; }
+  [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hwnd,out Rect rect);
+  [DllImport("user32.dll")] public static extern bool GetCursorPos(out Point point);
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y);
+  [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(Point point);
+  [DllImport("user32.dll")] public static extern IntPtr GetAncestor(IntPtr hwnd,uint flags);
+  [DllImport("user32.dll")] public static extern int GetWindowRgn(IntPtr hwnd,IntPtr region);
+  [DllImport("gdi32.dll")] public static extern IntPtr CreateRectRgn(int x1,int y1,int x2,int y2);
+  [DllImport("gdi32.dll")] public static extern bool PtInRegion(IntPtr region,int x,int y);
+  [DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr objectHandle);
+  [DllImport("user32.dll")] public static extern void mouse_event(uint flags,uint dx,uint dy,uint data,UIntPtr extra);
+}
+'@
+[BubbyIconMouse]::SetThreadDpiAwarenessContext([IntPtr](-4)) | Out-Null
+$hwnd=[IntPtr]${handle}
+$rect=New-Object BubbyIconMouse+Rect
+if (-not [BubbyIconMouse]::GetWindowRect($hwnd,[ref]$rect)) { throw 'Choice window is unavailable' }
+$cursor=New-Object BubbyIconMouse+Point
+[BubbyIconMouse]::GetCursorPos([ref]$cursor) | Out-Null
+$test=New-Object BubbyIconMouse+Point
+$test.X=[int](($rect.Left+$rect.Right)/2)
+$test.Y=$rect.Top+1
+$under=[BubbyIconMouse]::WindowFromPoint($test)
+if ($under -eq $hwnd -or [BubbyIconMouse]::GetAncestor($under,2) -eq $hwnd -or $under -eq [IntPtr]::Zero) { throw 'The gap between controls must hit the underlying desktop window' }
+$test.X=$rect.Left+[int](($rect.Right-$rect.Left)*5/104)
+$hot=[BubbyIconMouse]::WindowFromPoint($test)
+if ($hot -ne $hwnd -and [BubbyIconMouse]::GetAncestor($hot,2) -ne $hwnd) { throw 'The bare door must keep its full hit target' }
+$test.X=$rect.Left+[int](($rect.Right-$rect.Left)*${offset}/104)
+$test.Y=$rect.Top+[int](($rect.Bottom-$rect.Top)*19/48)
+$region=[BubbyIconMouse]::CreateRectRgn(0,0,0,0)
+try {
+  if ([BubbyIconMouse]::GetWindowRgn($hwnd,$region) -eq 0 -or [BubbyIconMouse]::PtInRegion($region,[int](($rect.Right-$rect.Left)/2),1) -or
+      -not [BubbyIconMouse]::PtInRegion($region,($test.X-$rect.Left),($test.Y-$rect.Top))) { throw 'Incorrect native holder shape' }
+} finally { [BubbyIconMouse]::DeleteObject($region) | Out-Null }
+$hit=[BubbyIconMouse]::WindowFromPoint($test)
+$root=[BubbyIconMouse]::GetAncestor($hit,2)
+if ($hit -ne $hwnd -and $root -ne $hwnd) { throw "Icon hit test at $($test.X),$($test.Y) returned $hit (root $root), expected $hwnd" }
+try {
+  if (-not [BubbyIconMouse]::SetCursorPos($test.X,$test.Y)) { throw 'Could not move the Windows pointer' }
+  [BubbyIconMouse]::mouse_event(2,0,0,0,[UIntPtr]::Zero)
+  [BubbyIconMouse]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
+} finally {
+  [BubbyIconMouse]::SetCursorPos($cursor.X,$cursor.Y) | Out-Null
+}
+`],{windowsHide:true, timeout:10000});
+}
+
+async function captureIconChoices(overlay, choices, file) {
+  const layers = await Promise.all([overlay, choices].map(async window => {
+    const bounds = window.getContentBounds();
+    const image = await window.webContents.capturePage();
+    return {bounds, image, size:image.getSize()};
+  }));
+  const origin = {
+    x:Math.min(...layers.map(layer => layer.bounds.x)),
+    y:Math.min(...layers.map(layer => layer.bounds.y))
+  };
+  const scale = layers[0].size.width / layers[0].bounds.width;
+  for (const layer of layers) {
+    layer.x = Math.round((layer.bounds.x - origin.x) * scale);
+    layer.y = Math.round((layer.bounds.y - origin.y) * scale);
+  }
+  const width = Math.max(...layers.map(layer => layer.x + layer.size.width));
+  const height = Math.max(...layers.map(layer => layer.y + layer.size.height));
+  const bitmap = Buffer.alloc(width * height * 4);
+  for (const [index,{x, y, image, size, bounds}] of layers.entries()) {
+    const pixels = image.toBitmap();
+    assert.ok(pixels.some((value, index) => index % 4 === 3 && value === 255), 'captured window must be visible');
+    const rectangles = index ? choiceShape : [{x:0,y:0,width:bounds.width,height:bounds.height}];
+    for (const rect of rectangles) {
+      const left = Math.round(rect.x * size.width / bounds.width);
+      const right = Math.round((rect.x + rect.width) * size.width / bounds.width);
+      const top = Math.round(rect.y * size.height / bounds.height);
+      const bottom = Math.round((rect.y + rect.height) * size.height / bounds.height);
+      for (let row = top; row < bottom; row++) {
+        pixels.copy(bitmap, ((y + row) * width + x + left) * 4,
+          (row * size.width + left) * 4, (row * size.width + right) * 4);
+      }
+    }
+  }
+  assert.equal(bitmap[3], 0, 'desktop must stay transparent in the capture');
+  writeFileSync(file, nativeImage.createFromBitmap(bitmap, {width, height}).toPNG());
+}
 
 async function waitFor(window, expression, label) {
   for (let attempt = 0; attempt < 70; attempt++) {
@@ -56,13 +155,103 @@ async function verifyFamilyWindows(parent, overlay, getChild) {
     pointerId:window.testGrip,pointerType:'mouse',button:0,clientX:105,clientY:100
   })); true`);
   await waitFor(overlay, 'document.querySelector("#mascot").dataset.motion === "land"', 'drop');
-  assert.equal(getChild(), undefined, 'dragging must not open My Room');
-  await click(overlay, '#mascot');
+  assert.equal(getChild(), undefined, 'dragging must not open either destination');
+  const findChoices = () => BrowserWindow.getAllWindows().find(window =>
+    window.webContents.getURL().endsWith('/desktop-choices.html'));
+  assert.equal(findChoices(), undefined, 'dragging must not open the choices');
+  async function openChoices() {
+    await click(overlay, '#mascot');
+    let choices;
+    for (let attempt = 0; attempt < 30 && !choices; attempt++) {
+      choices = findChoices();
+      if (!choices) await delay(50);
+    }
+    assert.ok(choices,'clicking BUBBY opens the choices');
+    for (let attempt = 0; attempt < 30 && !choices.isVisible(); attempt++) await delay(50);
+    assert.ok(choices.isVisible(),'the choices window is visible before receiving input');
+    await waitFor(choices, 'document.querySelectorAll("button").length === 2', 'both icon buttons');
+    assert.deepEqual(await run(choices, `Array.from(document.querySelectorAll('button'), button => {
+      const svg = button.querySelector('svg');
+      const style = getComputedStyle(button);
+      return [button.getAttribute('aria-label'),button.textContent.trim(),button.offsetWidth,button.offsetHeight,
+        style.backgroundColor,style.boxShadow,svg.getAttribute('aria-hidden'),svg.getBoundingClientRect().width];
+    })`), [
+      ['Open My Room','',48,48,'rgba(0, 0, 0, 0)','none','true',32],
+      ['Talk to BUBBY','',48,48,'rgba(0, 0, 0, 0)','none','true',32],
+    ]);
+    assert.equal(await run(choices,'getComputedStyle(document.querySelector("main")).gap'),'8px');
+    return choices;
+  }
+  function key(window, keyCode) {
+    window.webContents.sendInputEvent({type:'keyDown',keyCode});
+    if (keyCode === 'Enter' && !window.isDestroyed()) window.webContents.sendInputEvent({type:'char',keyCode});
+    if (!window.isDestroyed()) window.webContents.sendInputEvent({type:'keyUp',keyCode});
+  }
+  async function pressIcon(window, x) {
+    if (process.env.BUBBY_VERIFY_NATIVE_CHOICES === '1') {
+      await pressWindowsIcon(window,x);
+      return;
+    }
+    const event = {button:'left',clickCount:1,x,y:19};
+    window.webContents.sendInputEvent({type:'mouseDown',...event});
+    window.webContents.sendInputEvent({type:'mouseUp',...event});
+  }
+  let choices = await openChoices();
+  if (process.env.BUBBY_ICON_CHOICES_CAPTURE) {
+    await run(choices,'document.activeElement.blur(); true');
+    await captureIconChoices(overlay, choices, process.env.BUBBY_ICON_CHOICES_CAPTURE);
+  }
+  key(choices,'Escape');
+  for (let attempt = 0; attempt < 20 && findChoices(); attempt++) await delay(50);
+  assert.equal(findChoices(),undefined,'Escape dismisses choices');
+  assert.equal(getChild(),undefined,'Escape does not open a destination');
+  choices = await openChoices();
+  await waitFor(choices,'document.activeElement.dataset.choice === "room"','first button focus');
+  key(choices,'Tab');
+  await waitFor(choices,'document.activeElement.dataset.choice === "talk"','Tab to chat');
+  assert.equal(await run(choices,`document.activeElement.matches(':focus-visible') &&
+    parseFloat(getComputedStyle(document.activeElement).outlineWidth) >= 1`),true);
+  const deny = process.argv.includes('--verify-voice-denial');
+  await pressIcon(choices,80);
+  if (deny) {
+    await waitFor(choices,'document.querySelector("#mic").dataset.state === "denied"','voice access declined');
+    assert.equal(await run(choices,'document.querySelector("#mic").getAttribute("aria-pressed")'),'false');
+  } else {
+    await waitFor(choices,'document.querySelector("#mic").dataset.state === "listening"','Windows recognition active');
+    await waitFor(choices,'document.querySelector("#mic").dataset.state === "speaking"','Windows speech reply');
+    await waitFor(choices,'document.querySelector("#mic").dataset.state === "idle"','Windows speech finished');
+    assert.equal(getChild(),undefined,'voice does not open a text composer');
+    await click(choices,'#mic');
+    await waitFor(choices,'document.querySelector("#mic").dataset.state === "listening"','second voice session');
+    await click(choices,'#mic');
+    await waitFor(choices,'document.querySelector("#mic").dataset.state === "idle"','second tap stops listening');
+    await click(choices,'#mic');
+    await waitFor(choices,'document.querySelector("#mic").dataset.state === "listening"','voice session before Escape');
+  }
+  key(choices,'Escape');
+  for (let attempt = 0; attempt < 20 && findChoices(); attempt++) await delay(50);
+  assert.equal(findChoices(),undefined,'Escape closes choices and cancels voice');
+  assert.equal(await run(overlay,'document.querySelector("#reaction").textContent !== "Listening…"'),true);
+  choices = await openChoices();
+  await pressIcon(choices,24);
   for (let attempt = 0; attempt < 20 && !getChild(); attempt++) await delay(50);
   const child = getChild();
-  assert.ok(child, 'clicking the desktop companion opens My Room');
-  await waitFor(child, 'document.querySelector(".kr-room-model")?.dataset.modelReady === "true"', 'the real Three.js GLB');
-  await waitFor(child,'!document.querySelector("#room").hidden','My Room visible');
+  assert.ok(child,'the door opens My Room');
+  await waitFor(child, 'document.querySelector(".kr-room-model")?.dataset.modelReady === "true"', 'room rigged GLB');
+  await waitFor(child,'!document.querySelector("#room").hidden && !document.querySelector("#child").dataset.panel','My Room visible');
+  for (const pose of ['sit','lie','climb']) {
+    await click(child,'[data-anchor-pose="' + pose + '"]');
+    await waitFor(child,
+      `document.querySelector('.kr-room-model').dataset.anchorClip === "${pose}"`,'room anchor ' + pose);
+    if (pose === 'climb') {
+      child.focus();
+      const pet = await run(child,`{ const b = document.querySelector('#pet').getBoundingClientRect();
+        ({x:Math.round(b.x+b.width/2),y:Math.round(b.y+b.height/2)}); }`);
+      child.webContents.sendInputEvent({type:'mouseDown',button:'left',clickCount:1,...pet});
+      await waitFor(child,'!document.querySelector(".kr-room-model").dataset.anchorClip','grabbing cancels the anchor');
+      child.webContents.sendInputEvent({type:'mouseUp',button:'left',clickCount:1,...pet});
+    }
+  }
   await panel('apps');
   await clickText(child, 'Star Hop');
   await hasText(child, '#room-panel [role=status]', 'Blocked by the demo rule.');
@@ -147,7 +336,7 @@ async function verifyFamilyWindows(parent, overlay, getChild) {
   await click(child, '#room-toggle');
   await panel('diary');
   await hasText(child, '#room-panel', 'Private test entry');
-  console.log('BUBBY Windows smoke passed: desktop walking, wave, grab, drag, drop, tickle, My Room, live policy, hints, wardrobe, diary and garden.');
+  console.log('BUBBY Windows smoke passed: bare icons, voice consent and stop, My Room anchors, desktop gestures and existing family flows.');
 }
 
 module.exports = {verifyFamilyWindows};

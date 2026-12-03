@@ -135,6 +135,14 @@ legend { font-weight: 800; }
 .pet-area .kr-puppet:not([data-motion]) { animation: none; }
 .kr-model-status { color: var(--muted); }
 .room-props { position: absolute; inset: 0; pointer-events: none; }
+.room-anchors { position:absolute; inset:0; pointer-events:none; }
+.room-anchor { position:absolute; pointer-events:auto; min-width:44px; min-height:44px; padding:0; }
+.shelf-anchor { top:69%; left:11%; width:21%; background:linear-gradient(#9b87bf 0 19%,#584978 20%); border-color:#ad97c9; border-radius:8px; }
+.cushion-anchor { top:77%; left:31%; width:19%; background:radial-gradient(at 40% 20%,#e7b8cb,#9d6689); border-color:#f2bfd3; border-radius:38% 42% 25% 30%; }
+.icon-anchor { top:66%; right:9%; width:14%; aspect-ratio:1.4; background:#6650a2; color:#ffe7a1; border-color:#ad97e3; font-size:clamp(20px,4vw,38px); }
+.room-anchor:hover { border-color:#fff; }
+.pet-area .kr-mascot-button { z-index:2; }
+.pet-area:has([data-anchor-motion]) .kr-puppet { animation:none; }
 .room-props canvas, .trophy-model canvas, .quest-model canvas { display: block; width: 100%; height: 100%; }
 .child:not([data-room-open]) .room-props { display: none; }
 .child #room { min-width: 0; }
@@ -275,3 +283,9 @@ dialog :is(h2,h3,p) { margin-bottom: 12px; }
   *, *::before, *::after { animation-duration: 0s !important; transition-duration: 0s !important; scroll-behavior: auto !important; }
   .child .primary:active:not(:disabled), .swatch:active { transform: none; }
 }
+.bubby-messages{display:grid;gap:8px;max-height:16rem;overflow:auto;padding:0;list-style:none}
+.bubby-messages li{background:#182b49;border-radius:10px;padding:.6rem .8rem;overflow-wrap:anywhere}
+.bubby-messages li p{margin:0}
+.bubby-message-form{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.bubby-message-form label{width:100%}
+.bubby-message-form input{flex:1;min-width:9rem}

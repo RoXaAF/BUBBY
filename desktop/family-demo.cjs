@@ -47,14 +47,14 @@ async function startFamilyWindows() {
     return {window, loaded};
   }
 
-  async function showChild(id) {
+  async function showChild(id, destination = 'room') {
     if (id === childId && child && !child.isDestroyed()) {
       const existing = child;
       await childLoad;
       if (existing.isDestroyed()) return;
       child.show();
       child.focus();
-      child.webContents.send('bubby:open-room');
+      child.webContents.send('bubby:open-room', destination);
       return child;
     }
     const previous = child;
@@ -68,7 +68,7 @@ async function startFamilyWindows() {
     try { await result.loaded; }
     catch (error) { if (!result.window.isDestroyed()) throw error; }
     if (result.window.isDestroyed()) return;
-    result.window.webContents.send('bubby:open-room');
+    result.window.webContents.send('bubby:open-room', destination);
     return result.window;
   }
 
@@ -93,8 +93,12 @@ async function startFamilyWindows() {
     parent = dashboard.window;
     return dashboard.loaded;
   }
-  const openRoom = () => { void showChild(childId).catch(error => console.error(error.message)); };
-  const companion = startCompanion(origin,openRoom);
+  const openDestination = destination => { void showChild(childId,destination).catch(error => console.error(error.message)); };
+  const openRoom = () => openDestination('room');
+  const companion = startCompanion(origin,openDestination,{
+    verify, band:() => childId === 'device-b' ? '8-12' : '5-7',
+    verifyDeny:process.argv.includes('--verify-voice-denial')
+  });
   if (!verify) {
     const icon = nativeImage.createFromDataURL('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAQAAAC1+jfqAAAAEklEQVR42mNk+M+ABzDhkAEA46wBEEu1nVwAAAAASUVORK5CYII=');
     tray = new Tray(icon);
