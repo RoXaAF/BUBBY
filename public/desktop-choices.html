@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -45,8 +45,9 @@
     const mic = document.getElementById('mic');
     window.bubbyDesktop.onVoiceState(state => {
       mic.dataset.state = state;
-      mic.setAttribute('aria-pressed',String(['permission','listening','speaking'].includes(state)));
+      mic.setAttribute('aria-pressed',String(['permission','listening','thinking','speaking'].includes(state)));
       mic.title = ({listening:'Listening. Click to stop.',speaking:'BUBBY is speaking. Click to cancel.',
+        thinking:'BUBBY is thinking. Click to cancel.',timeout:'Voice session timed out.',
         denied:'Microphone access was declined.',unavailable:'Windows microphone or speech is unavailable.',
         'no-speech':'BUBBY did not hear a question.'})[state] || 'Talk to BUBBY';
     });

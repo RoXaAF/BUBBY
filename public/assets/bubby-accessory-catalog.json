@@ -1,0 +1,42 @@
+{
+  "head": [
+    "Explorer helmet",
+    "Sprout beanie",
+    "Bucket hat",
+    "Sleep cap",
+    "Party hat",
+    "Beret",
+    "Crown",
+    "Headphones"
+  ],
+  "clothing": [
+    "Sprout hoodie",
+    "Raincoat",
+    "Star cape",
+    "Checkered pajamas",
+    "Cardigan",
+    "Paw dress",
+    "Overalls",
+    "Star sweater"
+  ],
+  "neck": [
+    "Moon scarf"
+  ],
+  "bag": [
+    "Satchel"
+  ],
+  "hands": [
+    "Paw mittens"
+  ],
+  "toy": [
+    "Teddy bear",
+    "Stacking rings",
+    "Storybook",
+    "Rocket",
+    "Smiling star",
+    "Beach ball",
+    "Star rattle",
+    "Toy blocks",
+    "Star wand"
+  ]
+}

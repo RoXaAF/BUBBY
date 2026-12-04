@@ -1,3 +1,4 @@
+const offByOneHint = "When you count forward, does the starting number count as a jump?";
 const lessons = {
   '+': ['addition', (a, b) => a + b, 'How many jumps forward should you make from the first number?', 'Can you jump to the next ten first, then add the rest?'],
   '-': ['subtraction', (a, b) => a - b, 'Which number do you start with before taking any away?', 'Can you take away enough to reach a ten, then take away the rest?'],
@@ -17,8 +18,10 @@ export function readProblem(selection) {
   const nextHint = normalized === '+' && !canBridge ? 'Can you count forward once for each mark in the second group?' : next;
   const shown = selection.match(/=\s*(-?\d+)\s*$/u)?.[1];
   const offByOne = normalized === '+' && shown !== undefined && Math.abs(Number(shown) - answer) === 1;
-  const firstHint = offByOne ? 'When you count forward, does the starting number count as a jump?' : first;
-  if (Number.isSafeInteger(answer)) return { skill, answer, first:firstHint, next:nextHint };
+  const firstHint = offByOne ? offByOneHint : first;
+  const regroups = (normalized === '+' && Number(left) % 10 + Number(right) % 10 >= 10)
+    || (normalized === '-' && answer >= 0 && Number(left) % 10 < Number(right) % 10);
+  if (Number.isSafeInteger(answer)) return {skill, practiceSkill:regroups ? 'regrouping' : skill, answer, first:firstHint, next:nextHint};
 }
 
 export function tutorReply(problem, band, attempts = []) {
@@ -35,4 +38,9 @@ export function tutorReply(problem, band, attempts = []) {
     message = correct ? 'Correct! You checked your own work.' : 'Can you show your steps and check each one?';
   }
   return {status, message, nextAction};
+}
+
+export function isTutorHint(text) {
+  return Object.values(lessons).some(([, ,first,next]) => text === first || text === next)
+    || text === offByOneHint;
 }

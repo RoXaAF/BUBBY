@@ -27,6 +27,12 @@ contextBridge.exposeInMainWorld('bubbyDesktop', {
   onCompanionMotion(callback) {
     ipcRenderer.on('bubby:desktop-motion', (_event, motion) => callback(motion));
   },
+  setCompanionAccessories(choices) {
+    ipcRenderer.send('bubby:wear-accessories',choices);
+  },
+  onCompanionAccessories(callback) {
+    ipcRenderer.on('bubby:companion-accessories',(_event,choices) => callback(choices));
+  },
   onVoiceState(callback) {
     ipcRenderer.on('bubby:voice-state', (_event, state) => callback(state));
   }

@@ -1,10 +1,19 @@
-param([switch]$Speak, [switch]$SelfTest)
+param([switch]$Speak, [switch]$SelfTest, [switch]$PlayWave)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 $engine = $null
 $voice = $null
 $wave = $null
+$player = $null
 try {
+  if ($PlayWave) {
+    $wave = New-Object IO.MemoryStream
+    [Console]::OpenStandardInput().CopyTo($wave)
+    $wave.Position = 0
+    $player = New-Object System.Media.SoundPlayer ($wave)
+    $player.PlaySync()
+    exit 0
+  }
   Add-Type -AssemblyName System.Speech
   if ($Speak -or $SelfTest) {
     $voice = New-Object System.Speech.Synthesis.SpeechSynthesizer
@@ -17,7 +26,7 @@ try {
   if ($SelfTest) {
     $wave = New-Object IO.MemoryStream
     $voice.SetOutputToWaveStream($wave)
-    $voice.Speak('What is sixteen plus seven')
+    $voice.Speak('Sixteen plus seven')
     $voice.SetOutputToNull()
     $wave.Position = 0
     $engine.SetInputToWaveStream($wave)
@@ -31,10 +40,11 @@ try {
   else { '{"status":"no-speech"}' }
 } catch {
   if ($SelfTest) { throw }
-  if ($Speak) { exit 1 }
+  if ($Speak -or $PlayWave) { exit 1 }
   '{"status":"unavailable"}'
 } finally {
   if ($engine) { $engine.Dispose() }
   if ($voice) { $voice.Dispose() }
+  if ($player) { $player.Dispose() }
   if ($wave) { $wave.Dispose() }
 }

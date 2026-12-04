@@ -1,9 +1,13 @@
+import {mountStar} from './bubby-accessories-3d.js';
+
 export function mountRoomAnchors(scene, mascot) {
   const pet = scene.querySelector('#pet');
   const puppet = pet.querySelector('.kr-puppet');
   const controls = [...scene.querySelectorAll('[data-anchor-pose]')];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let current, frame, timer, nextAnchor = 0;
+  const star = scene.querySelector('.icon-anchor');
+  const unmountStar = mountStar(star.querySelector('.room-star'));
+  let current, frame, timer;
 
   function pose(name) {
     if (name) puppet.dataset.anchorMotion = name;
@@ -22,11 +26,11 @@ export function mountRoomAnchors(scene, mascot) {
     clearTimeout(timer);
     timer = setTimeout(() => {
       if (!current && !pet.hasAttribute('data-held') && !document.hidden && !reduced.matches && document.body.dataset.reduceMotion !== 'true') {
-        const reachable = controls.map(plan).filter(Boolean);
-        if (reachable.length) begin(reachable[nextAnchor++ % reachable.length]);
+        const journey = plan(star);
+        if (journey) begin(journey);
       }
       wanderLater();
-    },12000);
+    },60_000);
   }
   function plan(anchor) {
     const sceneRect = scene.getBoundingClientRect(), box = pet.getBoundingClientRect();
@@ -88,13 +92,20 @@ export function mountRoomAnchors(scene, mascot) {
   const interrupt = () => { stop(); wanderLater(); };
   const resized = new ResizeObserver(() => { if (current) stop(false); });
   resized.observe(scene);
-  pet.addEventListener('pointerdown',interrupt,true);
+  const interactions = ['pointerdown','pointerenter','keydown'];
+  for (const type of interactions) pet.addEventListener(type,interrupt,true);
+  const visibility = () => { stop(); wanderLater(); };
+  document.addEventListener('visibilitychange',visibility);
+  reduced.addEventListener('change',visibility);
   wanderLater();
   return () => {
     clearTimeout(timer);
     stop();
     resized.disconnect();
     for (const control of controls) control.removeEventListener('click',select);
-    pet.removeEventListener('pointerdown',interrupt,true);
+    for (const type of interactions) pet.removeEventListener(type,interrupt,true);
+    document.removeEventListener('visibilitychange',visibility);
+    reduced.removeEventListener('change',visibility);
+    unmountStar();
   };
 }

@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
+import {mountAccessories} from './bubby-accessories-3d.js';
 
 let source;
 let riggedSource;
@@ -9,36 +10,6 @@ const modelSource = () => source ??= new GLTFLoader().loadAsync('/assets/BUBBY%2
 
 const lookHues = {mint: null, sky: .57, lavender: .72, berry: .91, peach: .075};
 const reactionYaw = {hello: .24, tap: -.18, pickup: -.28, drag: .26, land: -.12, wardrobe: .25, thinking: -.32};
-
-function costumeFor(id) {
-  const group = new T.Group();
-  function mesh(geometry, color, x, y, z) {
-    const part = new T.Mesh(geometry, new T.MeshStandardMaterial({color, roughness: .8}));
-    part.position.set(x, y, z);
-    group.add(part);
-    return part;
-  }
-  if (id === 'stargazer') {
-    mesh(new T.CylinderGeometry(.31, .34, .032, 40), 0x937be5, 0, .385, .064).rotation.z = -.1;
-    mesh(new T.ConeGeometry(.257, .33, 40), 0x5740aa, .018, .55, .058).rotation.z = -.28;
-    mesh(new T.CylinderGeometry(.225, .25, .038, 40), 0xebc96c, .003, .42, .06).rotation.z = -.1;
-    const star = new T.Shape();
-    for (let i=0; i<10; i++) {
-      const a = Math.PI / 2 + i * Math.PI / 5;
-      const r = i%2 ? .024 : .053;
-      const x = r*Math.cos(a), y = r*Math.sin(a);
-      if (i===0) star.moveTo(x,y); else star.lineTo(x,y);
-    }
-    star.closePath();
-    mesh(new T.ExtrudeGeometry(star,{depth:.012,bevelEnabled:false}),0xffdf7c,.015,.481,.275);
-  } else if (id === 'explorer') {
-    mesh(new T.CylinderGeometry(.33, .35, .033, 40), 0xc98b4e, 0, .39, .061).rotation.z = .08;
-    mesh(new T.CylinderGeometry(.204, .25, .15, 40), 0xe9b77f, 0, .467, .058).rotation.z = .08;
-    mesh(new T.CylinderGeometry(.237, .246, .032, 40), 0x825131, 0, .414, .058).rotation.z = .08;
-    mesh(new T.BoxGeometry(.061,.039,.017),0xffd25c,0,.415,.303);
-  }
-  return group;
-}
 
 function tintedMaterial(original, lookRef) {
   const material = original.clone();
@@ -56,17 +27,9 @@ function tintedMaterial(original, lookRef) {
   return material;
 }
 
-function releaseCostume(costume) {
-  costume.traverse(part => {
-    if (!part.isMesh) return;
-    part.geometry.dispose();
-    part.material.dispose();
-  });
-}
-
 export function mountKidsModel(host) {
   const rigged = host.hasAttribute('data-room-rig');
-  let disposed = false, renderer, observer, attributes, costume, model, podium;
+  let disposed = false, renderer, observer, attributes, wardrobe, model, podium;
   const fallback = host.ownerDocument.createElement('span');
   fallback.className = 'kr-model-status';
   fallback.textContent = 'Loading 3D BUBBY…';
@@ -97,7 +60,8 @@ export function mountKidsModel(host) {
     }
 
     model = rigged ? clone(original) : original.clone(true);
-    const bounds = new T.Box3().setFromObject(model);
+    const body = rigged ? model.getObjectByName("BUBBY_|_original_textured_mesh") : model;
+    const bounds = new T.Box3().setFromObject(body ?? model);
     const center = bounds.getCenter(new T.Vector3());
     const height = bounds.getSize(new T.Vector3()).y;
     const normalize = new T.Group();
@@ -126,21 +90,29 @@ export function mountKidsModel(host) {
       part.material = Array.isArray(part.material) ? part.material.map(convert) : convert(part.material);
     });
 
-    let outfit, dirty = true;
+    wardrobe = mountAccessories(model,pivot);
+    if (rigged) {
+      for (const name of ['Stars','Thought_bubble','Eyelids']) {
+        const effect = model.getObjectByName(name);
+        if (effect) effect.visible = false;
+      }
+    }
+    let appearance, dirty = true;
     const update = () => {
       dirty = true;
       hue.value = lookHues[host.dataset.look] ?? -1;
-      const id = host.dataset.outfit;
-      if (id !== outfit) {
-        if (costume) { pivot.remove(costume); releaseCostume(costume); }
-        costume = costumeFor(id);
-        pivot.add(costume);
-        outfit = id;
-      }
+      const next = JSON.stringify([host.dataset.accessories,host.dataset.outfit]);
+      if (next === appearance) return;
+      appearance = next;
+      wardrobe.update(host.dataset.accessories,host.dataset.outfit).then(() => {
+        if (disposed || appearance !== next) return;
+        host.dataset.accessoriesReady = 'true';
+        dirty = true;
+      }).catch(() => { if (!disposed) host.dataset.accessoriesReady = 'false'; });
     };
     update();
     attributes = new MutationObserver(update);
-    attributes.observe(host, {attributes:true,attributeFilter:['data-look','data-outfit']});
+    attributes.observe(host, {attributes:true,attributeFilter:['data-look','data-outfit','data-accessories']});
 
     function resize() {
       const w = host.clientWidth, h = host.clientHeight;
@@ -202,12 +174,12 @@ export function mountKidsModel(host) {
     attributes?.disconnect();
     if (renderer) {
       renderer.setAnimationLoop(null);
+      wardrobe?.dispose();
       const materials = new Set();
       model?.traverse(part => {
         if (part.isMesh) for (const mat of [part.material].flat()) materials.add(mat);
       });
       for (const material of materials) material.dispose();
-      if (costume) releaseCostume(costume);
       if (podium) {
         podium.geometry.dispose();
         podium.material.dispose();

@@ -27,7 +27,7 @@ export function createServer({file=process.env.BUBBY_STATE_FILE??path.join(homed
   let state=!family && (fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):initial());
   const demo = family && createFamilyDemo(family);
   let codes=new Map();
-  return http.createServer(async(req,res)=>{
+  const server = http.createServer(async(req,res)=>{
     function json(code,value){res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(value))}
     try {
       const host=req.headers.host;
@@ -37,7 +37,7 @@ export function createServer({file=process.env.BUBBY_STATE_FILE??path.join(homed
         if (demo) {
           if (!url.pathname.startsWith('/api/family/')) return json(404, {error:'Unknown route'});
           const input = req.method === 'POST' ? await readAction(req) : undefined;
-          return json(200, demo(req.method, url.pathname, req.headers.authorization, input));
+          return json(200, demo.dispatch(req.method, url.pathname, req.headers.authorization, input));
         }
         if(req.method==='GET'){
           const view=structuredClone(state);roll(view,new Date());
@@ -73,6 +73,11 @@ export function createServer({file=process.env.BUBBY_STATE_FILE??path.join(homed
       const stream=fs.createReadStream(filename);stream.on('error',()=>res.destroy());res.on('close',()=>stream.destroy());stream.pipe(res);
     }catch(e){json(e.status??(e instanceof URIError?400:500),{error:e.status?e.message:'Request failed'})}
   });
+  if (demo) {
+    server.prepareFamilyVoice = demo.prepareVoice;
+    server.once('close',demo.dispose);
+  }
+  return server;
 }
 if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   createServer().listen(4173,'127.0.0.1',()=>console.log('BUBBY demo at http://127.0.0.1:4173'));

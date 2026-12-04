@@ -1,3 +1,4 @@
+import {currentAccessories} from './bubby-accessory-settings.js';
 import {renderAchievements,summarizeLearning,renderLearningJournal} from './kids-achievements.js';
 import {currentWardrobe} from './kids-wardrobe.js';
 import {mountKidsModel} from './kids-mascot-3d.js';
@@ -19,7 +20,7 @@ function conversationReply(text) {
   return 'I can chat about your day, how you feel, or the garden. Which would you like to talk about?';
 }
 
-export function mountConversation(panel, messages, openHomework) {
+export function mountConversation(panel, openHomework) {
   const log = el('ol','');
   log.className = 'bubby-messages';
   log.setAttribute('role','log');
@@ -41,35 +42,50 @@ export function mountConversation(panel, messages, openHomework) {
     row.append(el('strong',speaker),el('p',text));
     log.append(row);
   }
-  for (const message of messages) addMessage(message);
+  let expiration;
+  const greet = () => addMessage({speaker:'BUBBY',text:'Hi, friend! How is your day going?'});
+  greet();
+  function clear() {
+    clearTimeout(expiration);
+    log.replaceChildren();
+    field.value='';
+  }
+  function scheduleClear() {
+    clearTimeout(expiration);
+    expiration = setTimeout(() => { clear(); greet(); },5 * 60_000);
+  }
+  field.oninput = scheduleClear;
   form.onsubmit = event => {
     event.preventDefault();
     const text = field.value.trim();
     if (!text) return;
     const turn = [{speaker:'You',text},{speaker:'BUBBY',text:conversationReply(text)}];
-    messages.push(...turn);
-    if (messages.length > 41) {
-      messages.splice(1,2);
+    if (log.childElementCount >= 41) {
       log.children[1].remove();
       log.children[1].remove();
     }
     turn.forEach(addMessage);
+    scheduleClear();
     log.scrollTop = log.scrollHeight;
     field.value = '';
     field.focus();
   };
+  return clear;
 }
 
-export function mountHomework(panel,{api,note,updateNote,poll}) {
+export function mountHomework(panel,{api,poll}) {
   const $ = id => panel.querySelector('#'+id);
   panel.append(document.getElementById('notepad-template').content.cloneNode(true));
   const source=$('selection'), approval=$('approval'), hint=$('hint');
   const form=$('attempt-form'), attempt=$('attempt'), preview=$('preview');
   const selected=$('selected-problem'), feedback=$('attempt-status'), previewText=$('approved-text');
-  let approved, pending, cleanup, session=false, active=true;
+  let approved, pending, cleanup, expiration, session=false, active=true;
   let revision = 0;
-  source.value=note;
-  source.oninput=()=>updateNote(source.value);
+  function scheduleClear() {
+    clearTimeout(expiration);
+    expiration = setTimeout(reset, 5 * 60_000);
+  }
+  source.oninput=scheduleClear;
   preview.onclick=()=>{
     if (pending) return;
     approved=(source.value.slice(source.selectionStart,source.selectionEnd)||source.value).trim();
@@ -90,7 +106,18 @@ export function mountHomework(panel,{api,note,updateNote,poll}) {
   }
   function reset() {
     revision++;
+    clearTimeout(expiration);
     end();
+    approved=undefined;
+    if (approval.open) {
+      approval.returnValue='cancel';
+      approval.close();
+    }
+    previewText.textContent='';
+    source.value='';
+    attempt.value='';
+    hint.textContent='';
+    feedback.textContent='';
     cleanup?.();
     cleanup=undefined;
     pending=false;
@@ -109,6 +136,8 @@ export function mountHomework(panel,{api,note,updateNote,poll}) {
     preview.disabled=true;
     feedback.textContent='';
     if (action.type==='tutor-start') {
+      scheduleClear();
+      source.value='';
       session=true;
       selected.textContent=action.selection;
       $('problem-view').hidden=false;
@@ -120,6 +149,7 @@ export function mountHomework(panel,{api,note,updateNote,poll}) {
       const {look,outfit}=currentWardrobe();
       host.dataset.look=look.id;
       host.dataset.outfit=outfit.id;
+      host.dataset.accessories=JSON.stringify(currentAccessories());
       cleanup=mountKidsModel(host);
     }
     for (const control of form.elements) control.disabled=true;
@@ -137,6 +167,8 @@ export function mountHomework(panel,{api,note,updateNote,poll}) {
       } else $('edit-problem').focus();
       if (reply.status==='correct') {
         session=false;
+        selected.textContent='';
+        attempt.value='';
         void poll();
       }
     } catch(error) {
@@ -172,8 +204,7 @@ export function mountHomework(panel,{api,note,updateNote,poll}) {
   $('edit-problem').onclick=reset;
   return ()=>{
     active=false;
-    end();
-    cleanup?.();
+    reset();
   };
 }
 

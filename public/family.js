@@ -1,3 +1,4 @@
+import {currentAccessories} from './bubby-accessory-settings.js';
 import {mountRoomMascot} from './kids-mascot.js';
 import {mountRoomAnchors} from './room-anchors.js';
 import {mountKidsModel} from './kids-mascot-3d.js';
@@ -27,11 +28,79 @@ async function api(action) {
   return value;
 }
 
+const memoryLabels = {
+  homeworkTopic:'Homework topic', skillPracticed:'Skill practiced',
+  hintPreference:'Hint preference', interest:'Interest'
+};
+
+function parentMemory(deviceId, choices) {
+  const section = make('details','');
+  section.className = 'learning-memory';
+  const title = make('summary','What BUBBY remembers');
+  const empty = make('p','No learning memory saved.');
+  const rows = make('ul','');
+  const clear = make('button','Clear all');
+  clear.type = 'button';
+  const status = make('p','');
+  status.setAttribute('role','status');
+  section.append(title,empty,rows,clear,status);
+  let signature, saving = false;
+
+  async function change(action) {
+    if (saving) return;
+    saving = true;
+    const controls = [...section.querySelectorAll('button,select')];
+    controls.forEach(button => {button.disabled = true;});
+    try {
+      const state = await api({type:'memory',deviceId,...action});
+      repaint(state.devices.find(device => device.id === deviceId).memory);
+      status.textContent = 'Learning memory updated.';
+    } catch {
+      status.textContent = 'Could not update learning memory. Try again.';
+    } finally {
+      saving = false;
+      controls.forEach(button => {button.disabled = false;});
+    }
+  }
+  clear.onclick = () => {
+    if (window.confirm('Clear all remembered items for this child?')) void change({operation:'clear'});
+  };
+  function repaint(memory) {
+    const next = JSON.stringify(memory);
+    if (signature === next) return;
+    const restoreFocus = rows.contains(document.activeElement) || document.activeElement === clear;
+    signature = next;
+    rows.replaceChildren();
+    for (const [field, value] of Object.entries(memory)) {
+      const row = make('li','');
+      const label = make('label',memoryLabels[field] + ' ');
+      const select = make('select','');
+      for (const choice of choices[field]) select.add(new Option(choice,choice));
+      select.value = value;
+      label.append(select);
+      const save = make('button','Save');
+      const remove = make('button','Delete');
+      save.type = remove.type = 'button';
+      save.setAttribute('aria-label','Save ' + memoryLabels[field]);
+      remove.setAttribute('aria-label','Delete ' + memoryLabels[field]);
+      save.onclick = () => void change({operation:'edit',field,value:select.value});
+      remove.onclick = () => void change({operation:'delete',field});
+      row.append(label,save,remove);
+      rows.append(row);
+    }
+    const hasItems = rows.childElementCount > 0;
+    empty.hidden = hasItems;
+    clear.hidden = !hasItems;
+    if (restoreFocus) title.focus();
+  }
+  return {section,repaint};
+}
+
 function parentDashboard() {
   document.title = 'BUBBY Parent Dashboard';
   $('parent').hidden = false;
   const cards = new Map();
-  function makeCard(d, apps, sites) {
+  function makeCard(d, apps, sites, memoryChoices) {
     const card = make('article', '');
     card.className = 'device-card';
     card.dataset.device = d.id;
@@ -103,7 +172,8 @@ function parentDashboard() {
     const learning = make('ul','');
     const empty = make('p','No completed learning yet.');
     footer.append(make('h3','Learning summary'), empty, learning);
-    card.append(heading,usageBlock,controls,form,status,open,footer);
+    const memory = parentMemory(d.id,memoryChoices);
+    card.append(heading,usageBlock,controls,form,status,open,footer,memory.section);
     $('devices').append(card);
     let dirty = false, saving = false;
     form.addEventListener('input', () => { dirty = true; status.textContent = 'Unsaved rules'; });
@@ -162,6 +232,7 @@ function parentDashboard() {
     };
     function repaint(next) {
       current = next;
+      memory.repaint(next.memory);
       const unlimited = isUnlimited(next);
       usage.textContent = summary(next);
       daily.textContent = unlimited ? 'Daily limit: Unlimited' : 'Daily limit: ' + next.limit + ' min';
@@ -190,7 +261,7 @@ function parentDashboard() {
   return state => {
     $('parent-status').textContent = '';
     for (const d of state.devices) {
-      if (!cards.has(d.id)) cards.set(d.id, makeCard(d, state.apps, state.sites));
+      if (!cards.has(d.id)) cards.set(d.id, makeCard(d, state.apps, state.sites, state.memoryChoices));
       cards.get(d.id)(d);
     }
   };
@@ -203,10 +274,12 @@ function childCompanion() {
   const panel = $('room-panel');
   const mascot = mountRoomMascot(document.querySelector('.pet-area'));
   applyWardrobe();
+  const equipped = currentAccessories();
+  document.querySelector('.kr-room-model').dataset.accessories = JSON.stringify(equipped);
+  desktop?.setCompanionAccessories(equipped);
   mountKidsModel(document.querySelector('.kr-room-model'));
   const names = {talk:'Talk to BUBBY',notepad:'Homework help',wardrobe:'Wardrobe',album:'Achievement album',diary:'My diary',garden:'The Thirsty Garden',apps:'Demo apps and sites'};
-  const messages = [{speaker:'BUBBY',text:'Hi, friend! How’s your day going?'}];
-  let cleanup, cleanupRoom, cleanupAnchors, active, revision = 0, note = '', appFeedback;
+  let cleanup, cleanupRoom, cleanupAnchors, active, revision = 0, appFeedback;
   let tutorQueue = Promise.resolve();
   const tutorApi = action => {
     const response = tutorQueue.then(() => api(action));
@@ -214,12 +287,15 @@ function childCompanion() {
     return response;
   };
   const renderers = {
-    talk() { mountConversation(panel,messages,() => show('notepad')); },
+    talk() { return mountConversation(panel,() => show('notepad')); },
     notepad() {
-      return mountHomework(panel,{api:tutorApi,note,updateNote:value=>{note=value;},poll});
+      return mountHomework(panel,{api:tutorApi,poll});
     },
     wardrobe() {
-      return renderWorkshopWardrobe(panel,mountKidsModel,()=>mascot.react('wardrobe'));
+      return renderWorkshopWardrobe(panel,mountKidsModel,accessories => {
+        desktop?.setCompanionAccessories(accessories);
+        mascot.react('wardrobe');
+      });
     },
     diary() { return renderDiary(panel); },
     album() { return renderWorkshopAlbum(panel,latest?.device); },

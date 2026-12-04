@@ -3,7 +3,8 @@ body{position:relative;font-family:system-ui,sans-serif;user-select:none}
 #mascot,#model{position:absolute;inset:0;width:100%;height:100%;padding:0}
 #mascot{border:0;background:transparent;cursor:grab;touch-action:none}
 #mascot[data-held]{cursor:grabbing}
-#mascot:focus-visible{outline:3px solid #2b6254;outline-offset:-10px;border-radius:40%}
+#mascot:not([data-pointer-focus]):not([data-held]):focus-visible{outline:2px dashed #fff;outline-offset:-10px;border-radius:40%}
+#mascot:is([data-pointer-focus],[data-held]){outline:none}
 #model{pointer-events:none}
 canvas{display:block;width:100%;height:100%}
 #reaction{position:absolute;pointer-events:none;bottom:8px;left:50%;transform:translateX(-50%);

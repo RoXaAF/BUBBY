@@ -1,3 +1,4 @@
+import {accessorySlots,currentAccessories,wearAccessories} from './bubby-accessory-settings.js';
 import {BUBBY_LOOKS, BUBBY_OUTFITS, currentWardrobe, wearWorkshopLook} from './kids-wardrobe.js';
 
 function el(tag, className, text) {
@@ -10,6 +11,7 @@ function el(tag, className, text) {
 export function renderWorkshopWardrobe(container, mountPreview, onWear) {
   const saved = currentWardrobe();
   let {look, outfit} = saved;
+  const accessories = currentAccessories();
   const frame = el('div','workshop-wardrobe');
   const scene = el('div','kr-closet-scene');
   const stage = el('figure','kr-look-preview');
@@ -31,6 +33,7 @@ export function renderWorkshopWardrobe(container, mountPreview, onWear) {
   function refresh() {
     model.dataset.look = look.id;
     model.dataset.outfit = outfit.id;
+    model.dataset.accessories = JSON.stringify(accessories);
     caption.textContent = look.name + ' · ' + outfitName(outfit);
   }
   function changed() {
@@ -63,16 +66,37 @@ export function renderWorkshopWardrobe(container, mountPreview, onWear) {
     field.append(el('legend','',title),swatches);
     return field;
   }
+  const accessoryFields = el('fieldset','workshop-accessories');
+  accessoryFields.append(el('legend','','Accessories'));
+  const fields = el('div','accessory-options');
+  const labels = {head:'Headwear',clothing:'Clothing',neck:'Scarf',bag:'Bag',hands:'Mittens',toy:'Toy'};
+  for (const [slot,choices] of Object.entries(accessorySlots)) {
+    const label = el('label','',labels[slot]);
+    const select = el('select');
+    select.name = 'accessory-' + slot;
+    select.append(new Option('None',''), ...choices.map(name => new Option(name,name)));
+    select.value = accessories[slot] ?? '';
+    select.onchange = () => {
+      if (select.value) accessories[slot] = select.value;
+      else delete accessories[slot];
+      changed();
+    };
+    label.append(select);
+    fields.append(label);
+  }
+  accessoryFields.append(fields);
   options.append(
     group('Outfit','workshop-outfit',BUBBY_OUTFITS,outfit,item => {outfit = item;},false),
     group('Skin','workshop-skin',BUBBY_LOOKS,look,item => {look = item;},true),
-    actions
+    accessoryFields,actions
   );
   wear.onclick = () => {
-    const saved = wearWorkshopLook(look,outfit);
+    const savedLook = wearWorkshopLook(look,outfit);
+    const savedAccessories = wearAccessories(accessories);
+    const saved = savedLook && savedAccessories;
     status.textContent = saved ? 'Outfit saved.' :
       'BUBBY is wearing this look for now. This browser could not save it.';
-    onWear?.();
+    onWear?.(accessories);
   };
   scene.append(stage,options);
   frame.append(scene);

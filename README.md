@@ -1,12 +1,27 @@
 # BUBBY
 
-BUBBY is a local learning and family-supervision prototype for ages 5 to 12. Its 3D companion uses `BUBBY MODEL.glb`.
+BUBBY is a local learning and family-supervision prototype for ages 5 to 12. The Windows Family Demo pairs a 3D desktop companion with a parent dashboard for two local demo profiles.
 
-## Run the demo on Windows
+![BUBBY on Windows with his room and microphone controls](design-captures/desktop-cursor-and-voice.png)
 
-For the two-window parent dashboard and 3D child companion, see the [Family Demo walkthrough](FAMILY-DEMO.md).
+## Windows Family Demo
 
-Run these commands in the BUBBY folder with Node.js 24 or later.
+Run these commands from the checkout with Node.js 24 or later.
+
+```powershell
+npm.cmd ci
+npm.cmd run desktop -- --family-demo
+```
+
+- **Desktop companion.** BUBBY tracks the cursor with his head and tilts toward it while tucked at a screen edge. Hover to bring him out, drag to move him, or brush the pointer back and forth to tickle him. After 30 seconds of idle time he can tuck at a random edge. Use **Ctrl+Shift+B** to tuck or reveal him manually. Transparent areas around the mascot and controls pass clicks through to Windows.
+- **Room and voice controls.** Click BUBBY to reveal the door and microphone. The door opens **My Room**. The mic starts a single voice turn after consent. Windows recognizes speech locally and BUBBY speaks one hint at a time. A second tap or Escape cancels. The [Family Demo walkthrough](FAMILY-DEMO.md#optional-fish-audio-voice) explains optional Fish Audio output and its data handling.
+- **My Room.** Give BUBBY outfits and accessories that carry over to the desktop companion. Use the shelf, cushion and star for sit, lie and climb animations. The diary is local to the child profile. The achievement album shows milestones such as the **Thirsty Garden** trophy.
+- **Hint-first homework.** Preview a selected arithmetic problem in the notepad, then try it with a guide that asks one question at a time. Supported speech and notepad questions use the local tutor. Audio and transcripts are temporary.
+- **Parent dashboard.** Switch demo profiles, set daily allowances, manage bundled app and site rules, and review activity summaries. **What BUBBY remembers** lets parents edit, delete or clear the structured learning records for each child. BUBBY asks before saving a stated preference or interest.
+
+The Family Demo server listens on loopback at port `4174`. Its limits apply to the bundled demo activities. See the [Family Demo walkthrough and data map](FAMILY-DEMO.md), [My Room screenshot](design-captures/kids-room-desktop.png), and [parent dashboard screenshot](design-captures/parent-dashboard-desktop.png).
+
+## Learning studio and supervised browser demo
 
 ```powershell
 npm ci
@@ -46,14 +61,3 @@ npm run desktop -- --verify-windows-rules
 ```
 
 The Windows rule test uses its own temporary data and starts a native demo game process before testing the lockout. Real Windows enforcement covers the demo game and BUBBY's browser. Pairing and device status in the local dashboard use simulated data. General Windows account-wide enforcement, a deployment to a managed Android device, and iPhone support are outside the verified demo.
-
-### My room
-
-Open **My room** from the learning studio. Tap BUBBY for a reaction, or hold and
-drag the 3D mascot around the room. The room and wardrobe use the same GLB model,
-with no 2D mascot fallback. Open the **Wardrobe** to change colors or
-preview a costume; **Wear outfit** saves that costume in this browser and shows
-it on the room mascot. **Achievement wall** shows badges and a gallery of
-practiced topics. **Learning journal** breaks down attempts by topic. The
-**My diary** notebook saves text in this browser only, without sending it to the
-tutor or parents. Room animations follow the reduced motion setting.

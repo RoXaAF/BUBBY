@@ -3,7 +3,7 @@ const {execFile} = require('node:child_process');
 const {writeFileSync} = require('node:fs');
 const {setTimeout: delay} = require('node:timers/promises');
 const {promisify} = require('node:util');
-const {BrowserWindow, nativeImage} = require('electron');
+const {BrowserWindow, nativeImage, screen} = require('electron');
 const {choiceShape} = require('./companion.cjs');
 
 async function pressWindowsIcon(window, offset) {
@@ -108,7 +108,7 @@ async function waitFor(window, expression, label) {
   throw new Error('Timed out waiting for ' + label);
 }
 
-async function verifyFamilyWindows(parent, overlay, getChild) {
+async function verifyFamilyWindows(parent, overlay, getChild, toggleTuck) {
   const run = async (window, code) => {
     try { return await window.webContents.executeJavaScript(code); }
     catch (error) {
@@ -129,33 +129,145 @@ async function verifyFamilyWindows(parent, overlay, getChild) {
 
   await hasText(parent, cardA + ' output', '0 min used');
   await waitFor(overlay, 'document.querySelector("#mascot")?.dataset.modelReady === "true"', 'desktop GLB');
-  const start = overlay.getBounds();
-  await waitFor(overlay, 'document.querySelector("#mascot").dataset.clip === "Walk"', 'walking animation');
-  await delay(200);
-  assert.notDeepEqual(overlay.getBounds(), start, 'the actual Windows overlay must move');
-  await waitFor(overlay, 'document.querySelector("#mascot").dataset.clip === "Wave"', 'automatic wave');
-  await run(overlay, `{ const pet = document.querySelector('#mascot');
-    for (const x of [60,90,60,90,60]) pet.dispatchEvent(new PointerEvent('pointermove',{pointerType:'mouse',clientX:x})); } true`);
-  await hasText(overlay, '#reaction', 'Hee hee!');
-  await waitFor(overlay, 'document.querySelector("#mascot").dataset.clip === "Celebrate"', 'tickle animation');
-  await run(overlay, 'window.bubbyDesktop.companionAction("reduce",true); true');
-  const beforeDrag = overlay.getBounds();
-  await run(overlay, `document.querySelector('#mascot').addEventListener('pointerdown',
-    event => { window.testGrip = event.pointerId; },{once:true}); true`);
-  overlay.focus();
-  overlay.webContents.sendInputEvent({type:'mouseDown',button:'left',clickCount:1,x:80,y:80});
-  await waitFor(overlay, 'document.querySelector("#mascot").dataset.motion === "pickup"', 'grab');
-  await run(overlay, `document.querySelector('#mascot').dispatchEvent(new PointerEvent('pointermove',{
-    pointerId:window.testGrip,pointerType:'mouse',buttons:1,clientX:105,clientY:100
-  })); true`);
-  await waitFor(overlay, 'document.querySelector("#mascot").dataset.motion === "drag"', 'drag');
-  await delay(120);
-  assert.notDeepEqual(overlay.getBounds(),beforeDrag,'drag must move the native overlay');
-  await run(overlay, `document.querySelector('#mascot').dispatchEvent(new PointerEvent('pointerup',{
-    pointerId:window.testGrip,pointerType:'mouse',button:0,clientX:105,clientY:100
-  })); true`);
-  await waitFor(overlay, 'document.querySelector("#mascot").dataset.motion === "land"', 'drop');
-  assert.equal(getChild(), undefined, 'dragging must not open either destination');
+  if (process.argv.includes('--verify-cursor-gaze')) {
+    const original = screen.getCursorScreenPoint();
+    const bounds = overlay.getBounds();
+    const area = screen.getDisplayMatching(bounds).workArea;
+    async function movePointer(point) {
+      const {x,y} = screen.dipToScreenPoint(point);
+      await promisify(execFile)('powershell.exe',['-NoProfile','-NonInteractive','-Command',`
+$ErrorActionPreference='Stop'
+Add-Type @'
+using System;
+using System.Runtime.InteropServices;
+public static class BubbyGazeCursor {
+  [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y);
+}
+'@
+[BubbyGazeCursor]::SetThreadDpiAwarenessContext([IntPtr](-4)) | Out-Null
+if (-not [BubbyGazeCursor]::SetCursorPos(${x},${y})) { throw 'Could not move the Windows pointer' }
+      `],{windowsHide:true,timeout:10000});
+    }
+    try {
+      const y = bounds.y - 20;
+      await movePointer({x:bounds.x-20,y});
+      await waitFor(overlay,'Number(document.querySelector("#mascot").dataset.gazeYaw) < -.25','head turns left toward the desktop cursor');
+      await waitFor(overlay,'Number(document.querySelector("#mascot").dataset.gazePitch) < -.08','head tilts toward the elevated cursor');
+      await movePointer({x:Math.min(area.x+area.width-1,bounds.x+bounds.width+20),y});
+      await waitFor(overlay,'Number(document.querySelector("#mascot").dataset.gazeYaw) > .25','head turns right toward the desktop cursor');
+      await delay(350);
+      assert.ok(await run(overlay,'Number(document.querySelector("#mascot").dataset.gazeYaw) > .25'),'held cursor keeps the head turned');
+      assert.deepEqual(overlay.getBounds(),bounds,'tracking leaves the overlay in place');
+      toggleTuck('right');
+      await waitFor(overlay,`document.querySelector('#mascot').dataset.motion === 'tucked' &&
+        document.querySelector('#mascot').dataset.hiddenModel === 'ready'`,'tucked model');
+      const dock = overlay.getBounds();
+      await movePointer({x:dock.x-24,y:dock.y-20});
+      await waitFor(overlay,'Number(document.querySelector("#mascot").dataset.gazeYaw) > .15','sideways tucked pose tracks above');
+      await movePointer({x:dock.x-24,y:Math.min(area.y+area.height-1,dock.y+dock.height+18)});
+      await waitFor(overlay,'Number(document.querySelector("#mascot").dataset.gazeYaw) < -.15','sideways tucked pose tracks below');
+      assert.equal(await run(overlay,'document.querySelector("#mascot").dataset.motion'),'tucked');
+      assert.deepEqual(overlay.getBounds(),dock,'cursor tracking keeps BUBBY docked');
+      const devtools = overlay.webContents.debugger;
+      devtools.attach();
+      await devtools.sendCommand('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+      await waitFor(overlay,'Number(document.querySelector("#mascot").dataset.gazeYaw) === 0','reduced motion resets cursor gaze');
+      devtools.detach();
+    } finally {
+      await movePointer(original);
+    }
+    console.log('Windows cursor gaze passed: visible and tucked tracking, sustained gaze, stationary overlay, and reduced motion.');
+    return;
+  }
+  async function verifyTucking() {
+    for (const side of ['left','right','top','bottom']) {
+      toggleTuck(side);
+      const expectedAngle = {left:-90,right:90,top:180,bottom:0}[side];
+      await waitFor(overlay,`document.querySelector('#mascot').dataset.hiddenModel === 'ready' &&
+        document.querySelector('#mascot').dataset.motion === 'tucked' &&
+        document.querySelector('#mascot').dataset.edge === '${side}' &&
+        Math.abs(Number(document.querySelector('#mascot').dataset.tuckAngle) - ${expectedAngle}) < .01`,'tucked model points inward from ' + side);
+      const position = overlay.getBounds();
+      const work = require('electron').screen.getDisplayMatching(position).workArea;
+      const gap = {
+        left:position.x-work.x, right:position.x+position.width-work.x-work.width,
+        top:position.y-work.y, bottom:position.y+position.height-work.y-work.height
+      };
+      assert.ok(Math.abs(gap[side]) <= 2,'tucked BUBBY docks at the ' + side + ' work-area edge');
+      await run(overlay,`document.querySelector('#mascot').dispatchEvent(new PointerEvent('pointerenter',
+        {pointerType:'mouse'})); true`);
+      await waitFor(overlay,`document.querySelector('#mascot').dataset.motion === 'peek' &&
+        document.querySelector('#mascot').dataset.clip === 'Wave'`,'hover and wave at ' + side);
+      await waitFor(overlay,`document.querySelector('#mascot').dataset.motion === 'tucked'`,'tuck again after leaving ' + side);
+    }
+    if (process.env.BUBBY_TUCK_CAPTURE) {
+      writeFileSync(process.env.BUBBY_TUCK_CAPTURE,(await overlay.webContents.capturePage()).toPNG());
+    }
+    toggleTuck();
+    await waitFor(overlay,`document.querySelector('#mascot').dataset.motion === 'idle'`,'show BUBBY again');
+
+  }
+  if (process.env.BUBBY_VERIFY_TUCK_ONLY === '1') {
+    await run(overlay,'window.bubbyDesktop.companionAction("reduce",true); true');
+    await verifyTucking();
+    await delay(28_000);
+    assert.notEqual(await run(overlay,'document.querySelector("#mascot").dataset.motion'),'tucked','idle tuck must wait 30 seconds');
+    await waitFor(overlay,`document.querySelector('#mascot').dataset.motion === 'tucked'`,'automatic tuck after 30 seconds');
+    assert.ok(['left','right','top','bottom'].includes(await run(overlay,'document.querySelector("#mascot").dataset.edge')));
+    await run(overlay,`document.querySelector('#mascot').dispatchEvent(new PointerEvent('pointerenter',
+      {pointerType:'mouse'})); true`);
+    await waitFor(overlay,`document.querySelector('#mascot').dataset.motion === 'peek'`,'hover from an automatic tuck');
+    await waitFor(overlay,`document.querySelector('#mascot').dataset.motion === 'idle'`,'auto tuck resumes after hover');
+    console.log('BUBBY Windows tuck smoke passed: 30-second idle, all four rotations and hover reveal.');
+    return;
+  }
+  if (!process.argv.includes('--verify-voice-only')) {
+    const star = BrowserWindow.getAllWindows().find(window => window.webContents.getURL().includes('/desktop-star.html'));
+    assert.ok(star,'the supplied star has a native window');
+    await waitFor(star,'Boolean(document.querySelector("canvas"))','the supplied star model');
+    await run(overlay,`window.bubbyDesktop.companionAction("reduce",false); true`);
+    const started = Date.now();
+    await delay(58_000);
+    assert.equal(star.isVisible(),false,'star stays hidden before 60 seconds');
+    assert.notEqual(await run(overlay, 'document.querySelector("#mascot").dataset.clip'),'Walk','BUBBY has not started chasing before 60 seconds');
+    const start = overlay.getBounds();
+    await waitFor(overlay, 'document.querySelector("#mascot").dataset.clip === "Walk"', 'following the star after 60 seconds');
+    assert.ok(Date.now()-started>=59_950,'the full idle threshold elapsed');
+    assert.equal(star.isVisible(),true,'the star appeared on the desktop');
+    const target = star.getBounds();
+    const distance = ({x,y,width,height}) => Math.hypot(x+width/2-target.x-target.width/2,y+height/2-target.y-target.height/2);
+    await delay(200);
+    assert.ok(distance(overlay.getBounds()) < distance(start),'the actual Windows overlay walked toward the star');
+    await run(overlay,`window.bubbyDesktop.companionAction("peek"); true`);
+    await waitFor(overlay, 'document.querySelector("#mascot").dataset.motion === "idle"', 'interaction stops the chase');
+    assert.equal(star.isVisible(),false,'the star hides when BUBBY is interrupted');
+    await run(overlay, `{ const pet = document.querySelector('#mascot');
+      for (const x of [60,90,60,90,60]) pet.dispatchEvent(new PointerEvent('pointermove',{pointerType:'mouse',clientX:x})); } true`);
+    await hasText(overlay, '#reaction', 'Hee hee!');
+    await waitFor(overlay, 'document.querySelector("#mascot").dataset.clip === "Celebrate"', 'tickle animation');
+    await run(overlay, 'window.bubbyDesktop.companionAction("reduce",true); true');
+    const beforeDrag = overlay.getBounds();
+    await run(overlay, `document.querySelector('#mascot').addEventListener('pointerdown',
+      event => { window.testGrip = event.pointerId; },{once:true}); true`);
+    overlay.focus();
+    overlay.webContents.sendInputEvent({type:'mouseDown',button:'left',clickCount:1,x:80,y:80});
+    await waitFor(overlay, 'document.querySelector("#mascot").dataset.motion === "pickup"', 'grab');
+    await run(overlay, `document.querySelector('#mascot').dispatchEvent(new PointerEvent('pointermove',{
+      pointerId:window.testGrip,pointerType:'mouse',buttons:1,clientX:105,clientY:100
+    })); true`);
+    await waitFor(overlay, 'document.querySelector("#mascot").dataset.motion === "drag"', 'drag');
+    assert.equal(await run(overlay,'getComputedStyle(document.querySelector("#mascot")).outlineStyle'),'none');
+    await delay(120);
+    assert.notDeepEqual(overlay.getBounds(),beforeDrag,'drag must move the native overlay');
+    await run(overlay, `document.querySelector('#mascot').dispatchEvent(new PointerEvent('pointerup',{
+      pointerId:window.testGrip,pointerType:'mouse',button:0,clientX:105,clientY:100
+    })); true`);
+    await waitFor(overlay, 'document.querySelector("#mascot").dataset.motion === "land"', 'drop');
+    assert.equal(getChild(), undefined, 'dragging must not open either destination');
+  } else {
+    await run(overlay,'window.bubbyDesktop.companionAction("reduce",true); true');
+  }
   const findChoices = () => BrowserWindow.getAllWindows().find(window =>
     window.webContents.getURL().endsWith('/desktop-choices.html'));
   assert.equal(findChoices(), undefined, 'dragging must not open the choices');
@@ -213,7 +325,11 @@ async function verifyFamilyWindows(parent, overlay, getChild) {
     parseFloat(getComputedStyle(document.activeElement).outlineWidth) >= 1`),true);
   const deny = process.argv.includes('--verify-voice-denial');
   await pressIcon(choices,80);
-  if (deny) {
+  if (process.argv.includes('--verify-voice-timeout')) {
+    await waitFor(choices,'document.querySelector("#mic").dataset.state === "timeout"','Windows voice timeout');
+    assert.equal(await run(choices,'document.querySelector("#mic").getAttribute("aria-pressed")'),'false');
+    assert.equal(getChild(),undefined);
+  } else if (deny) {
     await waitFor(choices,'document.querySelector("#mic").dataset.state === "denied"','voice access declined');
     assert.equal(await run(choices,'document.querySelector("#mic").getAttribute("aria-pressed")'),'false');
   } else {
@@ -221,6 +337,20 @@ async function verifyFamilyWindows(parent, overlay, getChild) {
     await waitFor(choices,'document.querySelector("#mic").dataset.state === "speaking"','Windows speech reply');
     await waitFor(choices,'document.querySelector("#mic").dataset.state === "idle"','Windows speech finished');
     assert.equal(getChild(),undefined,'voice does not open a text composer');
+    await waitFor(parent,'document.querySelector("[data-device=device-a] details")?.textContent.includes("Homework topic")','structured voice topic in parent dashboard');
+    assert.equal(await run(parent,'document.querySelector("[data-device=device-a] details select").value'),'addition');
+    if (process.argv.includes('--verify-voice-only')) {
+      await run(parent,`{
+        const memory = document.querySelector('[data-device=device-a] details');
+        memory.open = true;
+        memory.querySelector('select').value = 'division';
+        memory.querySelector('[aria-label="Save Homework topic"]').click();
+      } true`);
+      await hasText(parent,cardA + ' details [role=status]','Learning memory updated.');
+      assert.equal(await run(parent,'document.querySelector("[data-device=device-a] details select").value'),'division');
+      await click(parent,cardA + ' [aria-label="Delete Homework topic"]');
+      await waitFor(parent,'!document.querySelector("[data-device=device-a] details select")','deleted memory absent in parent dashboard');
+    }
     await click(choices,'#mic');
     await waitFor(choices,'document.querySelector("#mic").dataset.state === "listening"','second voice session');
     await click(choices,'#mic');
@@ -232,6 +362,10 @@ async function verifyFamilyWindows(parent, overlay, getChild) {
   for (let attempt = 0; attempt < 20 && findChoices(); attempt++) await delay(50);
   assert.equal(findChoices(),undefined,'Escape closes choices and cancels voice');
   assert.equal(await run(overlay,'document.querySelector("#reaction").textContent !== "Listening…"'),true);
+  if (process.argv.includes('--verify-voice-only')) {
+    console.log('Windows voice checks passed.');
+    return;
+  }
   choices = await openChoices();
   await pressIcon(choices,24);
   for (let attempt = 0; attempt < 20 && !getChild(); attempt++) await delay(50);
@@ -307,8 +441,14 @@ async function verifyFamilyWindows(parent, overlay, getChild) {
   await click(child, '[name="workshop-outfit"][value="stargazer"]');
   assert.equal(await run(child, 'document.querySelector(".kr-wardrobe-model").dataset.outfit'), 'stargazer');
   assert.notEqual(await run(child, 'document.querySelector(".kr-room-model").dataset.outfit'), 'stargazer');
+  await run(child,`{ const head = document.querySelector('[name="accessory-head"]');
+    head.value = 'Crown'; head.dispatchEvent(new Event('change')); } true`);
+  assert.match(await run(child,'document.querySelector(".kr-wardrobe-model").dataset.accessories'),/Crown/);
+  assert.doesNotMatch(await run(overlay,'document.querySelector("#mascot").dataset.accessories'),/Crown/);
   await clickText(child, 'Wear outfit');
   assert.equal(await run(child, 'document.querySelector(".kr-room-model").dataset.outfit'), 'stargazer');
+  await hasText(child,'.workshop-wardrobe [role=status]','Outfit saved.');
+  await waitFor(overlay,'JSON.parse(document.querySelector("#mascot").dataset.accessories).head === "Crown"','desktop accessory after saving');
 
   await panel('diary');
   await clickText(child, 'New entry');
@@ -336,7 +476,8 @@ async function verifyFamilyWindows(parent, overlay, getChild) {
   await click(child, '#room-toggle');
   await panel('diary');
   await hasText(child, '#room-panel', 'Private test entry');
-  console.log('BUBBY Windows smoke passed: bare icons, voice consent and stop, My Room anchors, desktop gestures and existing family flows.');
+  await verifyTucking();
+  console.log('BUBBY Windows smoke passed: 60-second star chase, accessory sync, four edge rotations, hover and wave, and family flows.');
 }
 
 module.exports = {verifyFamilyWindows};

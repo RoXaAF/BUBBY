@@ -397,7 +397,7 @@ if (!app.requestSingleInstanceLock()) {
     globalShortcut.register('CommandOrControl+Shift+B', toggleOverlay);
     screen.on('display-metrics-changed', positionOverlay);
   }).catch(error => {
-    console.error(error.message);
+    console.error(process.argv.includes('--verify-family-demo') ? error.stack : error.message);
     if (!isSmoke() && !process.argv.includes('--verify-family-demo')) dialog.showErrorBox('BUBBY could not start', error.message);
     app.exit(1);
   });

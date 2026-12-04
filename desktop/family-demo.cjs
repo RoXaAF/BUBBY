@@ -4,12 +4,23 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const {startCompanion} = require('./companion.cjs');
+const accessorySlots = require('../public/assets/bubby-accessory-catalog.json');
+
+function cleanAccessories(value) {
+  return Object.fromEntries(Object.entries(accessorySlots)
+    .flatMap(([slot,names]) => names.includes(value?.[slot]) ? [[slot,value[slot]]] : []));
+}
 
 async function startFamilyWindows() {
   const verify = process.argv.includes('--verify-family-demo');
+  const {createFishVoice} = await import('../backend/family-voice.mjs');
   const {createServer} = await import('../server.mjs');
   const temporary = verify && fs.mkdtempSync(path.join(os.tmpdir(), 'bubby-family-check-'));
   const file = path.join(temporary || app.getPath('userData'), 'family-demo.json');
+  const accessoriesPath = path.join(path.dirname(file),'family-accessories.json');
+  let accessories = {};
+  try { accessories = JSON.parse(fs.readFileSync(accessoriesPath,'utf8')) ?? {}; }
+  catch (error) { if (error.code !== 'ENOENT') console.warn('BUBBY could not read saved accessories.'); }
   const keys = Object.fromEntries(['parent', 'device-a', 'device-b'].map(role => [role, randomUUID()]));
   const tokens = new Map(Object.entries(keys).map(([role, token]) => [token, role]));
   const server = createServer({family:{file, tokens}});
@@ -63,7 +74,9 @@ async function startFamilyWindows() {
       width, height, minWidth:Math.min(310, width), minHeight:Math.min(370, height)});
     child = result.window;
     childLoad = result.loaded;
+    companion.stopVoice();
     childId = id;
+    companion.setAccessories(cleanAccessories(accessories[id]));
     if (previous && !previous.isDestroyed()) previous.destroy();
     try { await result.loaded; }
     catch (error) { if (!result.window.isDestroyed()) throw error; }
@@ -96,9 +109,30 @@ async function startFamilyWindows() {
   const openDestination = destination => { void showChild(childId,destination).catch(error => console.error(error.message)); };
   const openRoom = () => openDestination('room');
   const companion = startCompanion(origin,openDestination,{
-    verify, band:() => childId === 'device-b' ? '8-12' : '5-7',
+    verify,
+    fish:createFishVoice({enabled:!verify && process.env.BUBBY_FISH_VOICE_DEMO === '1'}),
+    prepare:transcript => server.prepareFamilyVoice(keys[childId],transcript),
+    verifyTimeout:process.argv.includes('--verify-voice-timeout'),
     verifyDeny:process.argv.includes('--verify-voice-denial')
   });
+  app.once('before-quit',() => companion.stopVoice());
+  companion.setAccessories(cleanAccessories(accessories[childId]));
+  const wearAccessories = (event,value) => {
+    if (event.sender !== child?.webContents) return;
+    const choices = cleanAccessories(value);
+    if (JSON.stringify(choices) === JSON.stringify(cleanAccessories(accessories[childId]))) return;
+    accessories = {...accessories,[childId]:choices};
+    companion.setAccessories(choices);
+    const scratch = accessoriesPath+'.'+randomUUID()+'.tmp';
+    try {
+      fs.mkdirSync(path.dirname(accessoriesPath),{recursive:true});
+      fs.writeFileSync(scratch,JSON.stringify(accessories),{mode:0o600});
+      fs.renameSync(scratch,accessoriesPath);
+    } catch { console.warn('BUBBY could not save desktop accessories.'); }
+    finally { fs.rmSync(scratch,{force:true}); }
+  };
+  ipcMain.on('bubby:wear-accessories',wearAccessories);
+  app.once('before-quit',() => ipcMain.removeListener('bubby:wear-accessories',wearAccessories));
   if (!verify) {
     const icon = nativeImage.createFromDataURL('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAQAAAC1+jfqAAAAEklEQVR42mNk+M+ABzDhkAEA46wBEEu1nVwAAAAASUVORK5CYII=');
     tray = new Tray(icon);
@@ -106,7 +140,7 @@ async function startFamilyWindows() {
     tray.setContextMenu(Menu.buildFromTemplate([
       {label:'Open My Room',click:openRoom},
       {label:'Parent dashboard',click:() => { void showParent().catch(error => console.error(error.message)); }},
-      {label:'Show or hide BUBBY',click:companion.toggle},
+      {label:'Show or tuck BUBBY',click:companion.toggle},
       {label:'Quit BUBBY',click:() => app.quit()}
     ]));
     tray.on('double-click',openRoom);
@@ -117,7 +151,7 @@ async function startFamilyWindows() {
   console.log('BUBBY Family Demo is listening on ' + origin + ' (loopback only).');
   if (verify) {
     try {
-      await require('./family-smoke.cjs').verifyFamilyWindows(parent, companion.window, () => child);
+      await require('./family-smoke.cjs').verifyFamilyWindows(parent, companion.window, () => child, companion.toggle);
       app.quit();
     } catch (error) {
       closeServer();

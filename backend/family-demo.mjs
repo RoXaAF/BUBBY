@@ -1,6 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import {reasonVoice} from './family-voice.mjs';
 import {check} from './model.mjs';
 import {readProblem, tutorReply} from './family-tutor.mjs';
 
@@ -11,6 +12,16 @@ const devices = [
   {id:'device-b', childId:'child-b', name:'Device B', band:'8-12'}
 ];
 const demoDay = date => date.toLocaleDateString('en-CA');
+const memoryChoices = {
+  homeworkTopic:['addition','subtraction','multiplication','division'],
+  skillPracticed:['addition','subtraction','multiplication','division','regrouping'],
+  hintPreference:['visual','spoken'],
+  interest:['space','animals','plants','music']
+};
+const isMemoryValue = (field, value) =>
+  Object.hasOwn(memoryChoices, field) && memoryChoices[field].includes(value);
+const cleanMemory = value => Object.fromEntries(Object.keys(memoryChoices)
+  .filter(field => isMemoryValue(field,value?.[field])).map(field => [field,value[field]]));
 const trophy = 'Plants need water to stay healthy.';
 const forbidden = () => { throw Object.assign(new Error('This role cannot use that action'), {status:403}); };
 
@@ -19,7 +30,19 @@ export function createFamilyDemo({file, tokens, now = () => new Date()}) {
     devices: devices.map(device => ({...device, limit:device.id === 'device-a' ? 1 : 10,
       used:0, day:demoDay(now()), blockedApps:['Star Hop'], blockedSites:['Arcade Page'], learning:[]})),
   };
+  saved.memories = Object.fromEntries(devices.map(({childId}) => [childId, cleanMemory(saved.memories?.[childId])]));
+  const memoryRevisions = new Map();
   const sessions = new Map();
+  const tutorLifetime = 5 * 60_000;
+  function endTutor(token) {
+    clearTimeout(sessions.get(token)?.timer);
+    sessions.delete(token);
+  }
+  function deviceForToken(token) {
+    const device = saved.devices.find(row => row.id === tokens.get(token));
+    if (!device) forbidden();
+    return device;
+  }
   const rounds = new Map();
 
   function persist(next) {
@@ -65,7 +88,7 @@ export function createFamilyDemo({file, tokens, now = () => new Date()}) {
     return {...result, learning:[...counts.values()]};
   }
 
-  return function dispatch(method, endpoint, authorization, input) {
+  function dispatch(method, endpoint, authorization, input) {
     const token = authorization?.startsWith('Bearer ') ? authorization.slice(7) : '';
     const role = token && tokens.get(token);
     if (!role) forbidden();
@@ -82,12 +105,35 @@ export function createFamilyDemo({file, tokens, now = () => new Date()}) {
     }
     if (!isState) check(input && typeof input === 'object' && !Array.isArray(input), 'Expected an action');
     const device = next.devices.find(row => row.id === (parent ? input?.deviceId : role));
+    if (!parent && !device) forbidden();
     const state = () => parent
-      ? {devices:next.devices.map(row => view(row, false)), apps, sites}
+      ? {devices:next.devices.map(row => ({...view(row, false), memory:next.memories[row.childId]})), apps, sites, memoryChoices}
       : {device:view(device, true)};
     if (isState) return state();
 
     if (parent) {
+      if (input.type === 'memory') {
+        check(device, 'Unknown device');
+        const {operation, field, value} = input;
+        const memory = next.memories[device.childId];
+        check(['edit','delete','clear'].includes(operation), 'Unknown memory action');
+        const fields = operation === 'clear' ? ['type','deviceId','operation']
+          : operation === 'delete' ? ['type','deviceId','operation','field']
+          : ['type','deviceId','operation','field','value'];
+        check(Object.keys(input).length === fields.length && fields.every(key => Object.hasOwn(input,key)), 'Invalid memory action');
+        if (operation === 'clear') next.memories[device.childId] = {};
+        else {
+          check(Object.hasOwn(memory,field), 'Unknown memory item');
+          if (operation === 'delete') delete memory[field];
+          else {
+            check(isMemoryValue(field,value), 'Unknown memory value');
+            memory[field] = value;
+          }
+        }
+        persist(next);
+        memoryRevisions.set(device.childId, (memoryRevisions.get(device.childId) ?? 0) + 1);
+        return state();
+      }
       if (input.type !== 'rules') forbidden();
       check(device, 'Unknown device');
       check(Number.isInteger(input.limit) && input.limit >= 0 && input.limit <= 1440, 'Enter a limit from 0 to 1440 minutes');
@@ -103,8 +149,8 @@ export function createFamilyDemo({file, tokens, now = () => new Date()}) {
     if (input.deviceId !== undefined && input.deviceId !== role) forbidden();
     const validSession = () => {
       const session = sessions.get(token);
-      if (session && date.getTime() - session.started < 30 * 60_000) return session;
-      sessions.delete(token);
+      if (session && date.getTime() - session.started < tutorLifetime) return session;
+      endTutor(token);
     };
     switch (input.type) {
       case 'demo-app':
@@ -130,28 +176,34 @@ export function createFamilyDemo({file, tokens, now = () => new Date()}) {
         return {...state(), result};
       }
       case 'tutor-start': {
-        sessions.delete(token);
+        endTutor(token);
         const problem = readProblem(input.selection);
-        if (problem) sessions.set(token, {problem, attempts:[], started:date.getTime()});
+        if (problem) {
+          const timer = setTimeout(() => endTutor(token), tutorLifetime);
+          timer.unref();
+          sessions.set(token, {problem, started:date.getTime(), timer});
+          next.memories[device.childId].homeworkTopic = problem.skill;
+          persist(next);
+        }
         return {reply:tutorReply(problem, device.band)};
       }
       case 'tutor-try': {
         check(typeof input.attempt === 'string' && input.attempt.trim() && input.attempt.length <= 120, 'Enter a short attempt');
         const session = validSession();
         if (!session) return {reply:tutorReply()};
-        const attempts = [...session.attempts.slice(-4), input.attempt];
+        const attempts = [input.attempt];
         const reply = tutorReply(session.problem, device.band, attempts);
         if (reply.status === 'correct') {
           record(device, session.problem.skill, 'Homework practice', date);
+          const skill = session.problem.practiceSkill;
+          if (isMemoryValue('skillPracticed',skill)) next.memories[device.childId].skillPracticed = skill;
           persist(next);
-          sessions.delete(token);
-        } else {
-          session.attempts = attempts;
+          endTutor(token);
         }
         return {reply};
       }
       case 'tutor-end':
-        sessions.delete(token);
+        endTutor(token);
         return {};
       case 'garden-finish':
         check(['water','rocks'].includes(input.prediction) && input.change === 'water' && input.explanation === 'water', 'Finish all three garden steps first');
@@ -161,5 +213,31 @@ export function createFamilyDemo({file, tokens, now = () => new Date()}) {
       default:
         return forbidden();
     }
-  };
+  }
+
+  // Only the Electron main process holds this adapter. HTTP clients cannot
+  // submit transcripts or confirm a memory outside the native voice flow.
+  function prepareVoice(token, transcript) {
+    const {childId, band} = deviceForToken(token);
+    const {topic, proposal, ...reply} = reasonVoice(transcript, band, saved.memories[childId]);
+    transcript = undefined;
+    const revision = memoryRevisions.get(childId);
+    return {
+      ...reply, proposal,
+      complete(confirmed = false) {
+        if (memoryRevisions.get(childId) !== revision) return;
+        const next = structuredClone(saved);
+        const memory = next.memories[childId];
+        if (topic && isMemoryValue('homeworkTopic',topic)) memory.homeworkTopic = topic;
+        else if (confirmed && proposal && isMemoryValue(proposal.field,proposal.value)) memory[proposal.field] = proposal.value;
+        else return;
+        persist(next);
+      }
+    };
+  }
+  function dispose() {
+    for (const token of sessions.keys()) endTutor(token);
+    rounds.clear();
+  }
+  return {dispatch, prepareVoice, dispose};
 }
