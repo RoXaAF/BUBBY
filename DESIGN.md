@@ -4,15 +4,15 @@ The family demo uses the existing Nunito, HTML, CSS and Three.js stack. The writ
 
 | Role | Value |
 | --- | --- |
-| Canvas and progress track | `#0B1734` |
-| Raised surfaces | `#152647` |
+| Canvas and progress track | `#163E32` (forest ink) |
+| Raised surfaces | `#1F5140` |
 | Primary text | `#F7F3EA` |
-| Secondary text | `#A9BBDD` |
-| Primary action, selection, progress fill, focus | `#AEE8CE` |
+| Secondary text | `#C4DCC9` |
+| Primary action, selection, progress fill, focus | `#BCE792` (leaf) |
 | Earned rewards | `#FFD17A` |
 | Wardrobe, discovery | `#C9B8F2` |
 
-Use navy text on mint and honey. Space work in 8 px increments. Kid headings are 32–40 px at weight 900, card headings are 20–24 px at weight 800, body text is 16 px at weight 625, and buttons are 16 px at weight 800. Use 20–24 px kid card corners and 16 px parent card corners. Parent minute values use tabular figures. Visible focus uses a 3 px outline. Interactive targets are at least 44 px.
+Use forest-ink text on leaf and honey. The locker app's top chrome uses cream `#FAFAF3` buttons with forest-ink text and the BUBBY wordmark centred, after the cottage concept. Lockers are sage `#9DC28F` with a warm cream interior `#EAD9B6`. Space work in 8 px increments. Kid headings are 32–40 px at weight 900, card headings are 20–24 px at weight 800, body text is 16 px at weight 625, and buttons are 16 px at weight 800. Use 20–24 px kid card corners and 16 px parent card corners. Parent minute values use tabular figures. Visible focus uses a 3 px outline. Interactive targets are at least 44 px.
 
 ## Interaction rules
 

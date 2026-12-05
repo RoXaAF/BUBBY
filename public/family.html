@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0B1734">
+  <meta name="theme-color" content="#163e32">
   <title>BUBBY Family Demo</title>
   <link rel="stylesheet" href="/kids-room.css">
   <link rel="stylesheet" href="/family.css">
+  <link rel="stylesheet" href="/locker-room.css">
   <script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>
   <script type="module" src="/family.js"></script>
 </head>
@@ -21,19 +22,28 @@
     <div id="devices" class="devices"></div>
   </main>
   <main id="child" class="child" hidden>
+    <img class="locker-wordmark" src="/assets/bubby-wordmark.webp" alt="" aria-hidden="true">
     <header>
       <h1 id="child-title" tabindex="-1">Hi, I’m BUBBY</h1>
       <p id="child-budget" role="status">Connecting to BUBBY…</p>
     </header>
     <div class="pet-area">
-      <div class="room-props" aria-hidden="true"></div>
       <div class="room-anchors" hidden>
-        <button type="button" class="room-anchor shelf-anchor" data-anchor-pose="sit" data-anchor-landing="0.5 0.97" aria-label="Sit on the shelf"></button>
-        <button type="button" class="room-anchor cushion-anchor" data-anchor-pose="lie" data-anchor-landing="0.5 0.96" aria-label="Lie on the cushion"></button>
-        <button type="button" class="room-anchor icon-anchor" data-anchor-pose="climb" data-anchor-landing="0.5 0.97" aria-label="Climb the star icon"><span class="room-star" aria-hidden="true"></span></button>
+        <button type="button" class="room-anchor shelf-anchor" data-anchor-pose="sit" data-anchor-landing="0.5 0.475" aria-label="Sit on the shelf"></button>
+        <button type="button" class="room-anchor cushion-anchor" data-anchor-pose="lie" data-anchor-landing="0.5 0.475" aria-label="Lie on the cushion"></button>
+        <button type="button" class="room-anchor icon-anchor" data-anchor-pose="climb" data-anchor-landing="0.5 0.9" aria-label="Climb the star icon"><span class="room-star" aria-hidden="true"></span></button>
       </div>
+      <nav class="room-menu" aria-label="Room destinations">
+        <button type="button" data-panel="wardrobe"><strong>Wardrobe</strong><span>Try a new look</span></button>
+        <button type="button" data-panel="diary"><strong>Diary desk</strong><span>Write in your diary</span></button>
+        <button type="button" data-panel="album"><strong>Trophy shelf</strong><span>Open your album</span></button>
+        <button type="button" data-panel="garden"><strong>Garden quest</strong><span>Explore the garden</span></button>
+        <button type="button" class="utility" data-panel="notepad"><strong>Homework help</strong></button>
+        <button type="button" class="utility" data-panel="apps"><strong>Demo apps and sites</strong></button>
+      </nav>
       <button id="pet" class="kr-mascot-button" type="button" aria-label="Say hi to BUBBY">
         <span class="kr-puppet"><span class="kr-model kr-room-model" data-room-rig data-workshop="still" data-look="mint" data-outfit="classic"></span></span>
+        <span class="bubby-says" aria-hidden="true" hidden></span>
       </button>
       <p class="kr-mascot-bubble" role="status" hidden></p>
     </div>
@@ -43,14 +53,6 @@
       <button id="help-start" type="button">Help with this</button>
     </div>
     <section id="room" aria-labelledby="child-title" hidden>
-      <nav class="room-menu" aria-label="Room destinations">
-        <button type="button" data-panel="wardrobe"><strong>Wardrobe</strong><span>Try a new look</span></button>
-        <button type="button" data-panel="diary"><strong>Diary desk</strong><span>Write in your diary</span></button>
-        <button type="button" data-panel="album"><strong>Trophy shelf</strong><span>Open your album</span></button>
-        <button type="button" data-panel="garden"><strong>Garden quest</strong><span>Explore the garden</span></button>
-        <button type="button" class="utility" data-panel="notepad">Homework help</button>
-        <button type="button" class="utility" data-panel="apps">Demo apps and sites</button>
-      </nav>
       <div id="room-content" class="room-content" hidden>
         <h2 id="panel-title" tabindex="-1"></h2>
         <div id="room-panel"></div>

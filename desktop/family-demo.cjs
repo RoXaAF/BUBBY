@@ -41,7 +41,7 @@ async function startFamilyWindows() {
     const role = key === 'parent' ? 'parent' : 'child';
     const window = new BrowserWindow({
       title:role === 'parent' ? 'BUBBY Parent Dashboard' : 'BUBBY Companion',
-      backgroundColor:'#0b1734', autoHideMenuBar:true,
+      backgroundColor:'#163e32', autoHideMenuBar:true,
       show:false, ...options,
       webPreferences:{
         sandbox:true, contextIsolation:true, backgroundThrottling:false,

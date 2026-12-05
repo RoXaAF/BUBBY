@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540" preserveAspectRatio="none">
+<ellipse cx="401" cy="505" rx="305" ry="21" fill="#3c6846" opacity=".18"/>
+<path d="M349 484h104q-4 19 58 56H289q61-37 60-56Z" fill="#e8cb94" opacity=".85"/>
+<path d="M165 270Q174 212 400 205T635 270v121q-6 93-105 110H270q-105-17-105-110Z" fill="#edc789" stroke="#76543e" stroke-width="5"/>
+<path d="M164 340q110-17 236-10t235 10m-461 91q103-16 226-10t225 10" fill="none" stroke="#d3a16a" stroke-width="3"/>
+<path d="M122 269q-13-44 28-92Q227 76 401 92q172-16 251 85 42 48 26 92-102-20-277-18t-279 18Z" fill="#986846" stroke="#5d4636" stroke-width="6"/>
+<path d="M152 220q45-44 92-34 19-40 74-36 28-33 80-23 61-10 86 23 54-4 76 36 51-10 89 33M113 263q122-31 288-26 164-5 280 26" fill="none" stroke="#d5a477" stroke-width="5" stroke-linecap="round"/>
+<path d="M398 103q-1-39 31-54" stroke="#6c543d" stroke-width="14" stroke-linecap="round"/><path d="M416 65q48-36 85-13-36 29-85 13Z" fill="#8ba85c" stroke="#557148" stroke-width="4"/>
+<path d="M205 283l-17 56m418-56 16 56" stroke="#d9ad79" stroke-width="3" stroke-linecap="round"/>
+<path d="M174 499q39-43 75-5m308 0q34-42 68 4" fill="#7ca35b" stroke="#64874e" stroke-width="3"/>
+</svg>

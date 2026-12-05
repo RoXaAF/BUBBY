@@ -1,6 +1,6 @@
 import {mountStar} from './bubby-accessories-3d.js';
 
-export function mountRoomAnchors(scene, mascot) {
+export function mountRoomAnchors(scene, mascot, {wander = true} = {}) {
   const pet = scene.querySelector('#pet');
   const puppet = pet.querySelector('.kr-puppet');
   const controls = [...scene.querySelectorAll('[data-anchor-pose]')];
@@ -24,6 +24,7 @@ export function mountRoomAnchors(scene, mascot) {
   }
   function wanderLater() {
     clearTimeout(timer);
+    if (!wander) return;
     timer = setTimeout(() => {
       if (!current && !pet.hasAttribute('data-held') && !document.hidden && !reduced.matches && document.body.dataset.reduceMotion !== 'true') {
         const journey = plan(star);
