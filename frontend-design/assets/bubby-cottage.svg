@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#fff2cf"/><stop offset="1" stop-color="#eac58d"/></linearGradient>
+    <linearGradient id="roof" x2="0" y2="1"><stop stop-color="#729b79"/><stop offset="1" stop-color="#315d50"/></linearGradient>
+    <pattern id="tiles" width="39" height="24" patternUnits="userSpaceOnUse"><path d="M-19 0q1 18 19 18T19 0m0 0q1 18 20 18T58 0M0 24v-6m39 6v-6" stroke="#cbe0ac" stroke-opacity=".32" stroke-width="1.8"/></pattern>
+    <pattern id="plaster" width="84" height="63" patternUnits="userSpaceOnUse"><path d="M8 12h23m9 38h32m-15-19h14" stroke="#b98b58" stroke-opacity=".16" stroke-width="2" stroke-linecap="round"/></pattern>
+    <g id="leaves">
+      <path d="M0 0q13-22 27-30" stroke="#4d7a4a" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M10-15C0-15-4-22-3-29 7-27 12-21 10-15m0 0c6-10 14-11 21-8-4 8-12 10-21 8m13-12q-1-12 11-17c4 8 0 13-11 17" fill="#8aa953"/>
+      <path d="M24-29q0-8 9-14" stroke="#bacb70" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <ellipse cx="400" cy="505" rx="352" ry="24" fill="#426c46" opacity=".18"/>
+  <path d="M383 481h35q-3 24 51 59H329q55-34 54-59" fill="#ebcc93"/>
+  <path d="M388 505h12m16 16h22m-77 9h14" stroke="#bc935b" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+
+  <path d="M583 101V54q21 7 54 0v86" fill="#ab735d" stroke="#714f45" stroke-width="4"/>
+  <path d="M578 52q30 2 63-1v15q-31 7-64 0z" fill="#d59674" stroke="#714f45" stroke-width="4"/>
+  <path d="M588 81h17m11 14h16m-45 16h15" stroke="#e5ad83" stroke-width="2.5" stroke-linecap="round"/>
+
+  <path d="M108 175q141-11 292-9t291 9l-2 298q0 16-16 16H126q-16 0-16-16z" fill="url(#wall)" stroke="#795f48" stroke-width="5"/>
+  <path d="M111 193h578v285H111z" fill="url(#plaster)"/>
+  <path d="M112 198q132 10 288 7t288-7v17q-132 9-288 6t-288-6z" fill="#9b7047" opacity=".2"/>
+  <path d="M111 426q133-5 288 0t290 0m-575 11q123-4 221-1m131 0q113-3 222 1" stroke="#a87c51" stroke-width="2.5" opacity=".35"/>
+  <path d="M111 469h578v15q0 13-15 13H126q-15 0-15-13z" fill="#bd936d" stroke="#795f48" stroke-width="3.5"/>
+  <path d="M122 483h36m15 3h25m21-3h31m11 5h38m207-5h34m17 5h35m14-5h28m15 4h24" stroke="#ead0a0" stroke-width="3" stroke-linecap="round"/>
+
+  <path d="M52 188c49-12 88-54 133-75 57-26 129-48 202-78q13-6 25 0c72 31 148 51 206 78 45 21 83 62 131 75 11 4 8 14-5 17-93 6-191-14-344-12-154-2-251 18-343 12-13-2-17-13-5-17Z" fill="url(#roof)" stroke="#264b40" stroke-width="5"/>
+  <path d="M52 188c49-12 88-54 133-75 57-26 129-48 202-78q13-6 25 0c72 31 148 51 206 78 45 21 83 62 131 75 11 4 8 14-5 17-93 6-191-14-344-12-154-2-251 18-343 12-13-2-17-13-5-17Z" fill="url(#tiles)"/>
+  <path d="M54 196c90 7 195-14 346-12 152-2 256 19 346 12" stroke="#cfde9b" stroke-width="4" stroke-linecap="round"/>
+  <path d="M169 126q113-51 230-86 114 37 222 84" stroke="#a8bf8b" stroke-width="2" opacity=".56" stroke-linecap="round"/>
+  <path d="M403 36q-17-15-10-34 17 10 15 29 11-16 35-17-12 21-40 22Z" fill="#95b761" stroke="#4b7452" stroke-width="3" stroke-linejoin="round"/>
+
+  <path d="M400 99c18-8 34 1 36 15 12 11 8 30-5 36-5 15-21 20-31 12-12 8-29 3-31-12-13-7-17-25-5-36 2-14 19-23 36-15Z" fill="#e9cd93" stroke="#264d42" stroke-width="4"/>
+  <circle cx="400" cy="132" r="22" stroke="#b58d51" stroke-dasharray="2 4" opacity=".8"/>
+  <path d="M399 150v-26m0 11q-13-13-21-9 4 12 21 11m0-4q11-15 23-12-5 13-23 14" fill="#79a05b" stroke="#597c43" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <path d="M95 480q-7-48 3-77 7-21 15-35m-12 77q-20-18-30-15m37-36q17-18 28-15M699 480q7-39-4-61-11-19-8-48m11 78q15-16 28-16" stroke="#557d46" stroke-width="3" stroke-linecap="round"/>
+  <use href="#leaves" transform="translate(99 475) rotate(-47) scale(1.15)"/>
+  <use href="#leaves" transform="translate(106 432) rotate(18) scale(.8)"/>
+  <use href="#leaves" transform="translate(700 481) rotate(29) scale(1.15)"/>
+  <use href="#leaves" transform="translate(699 448) rotate(-43) scale(.86)"/>
+  <use href="#leaves" transform="translate(140 495) rotate(64) scale(.77)"/>
+  <use href="#leaves" transform="translate(661 495) rotate(-50) scale(.85)"/>
+  <path d="M335 498q0-5 9-7h112q9 2 9 7v8H335Z" fill="#9b8069" stroke="#715b49" stroke-width="2.5"/>
+  <path d="M328 511h144" stroke="#be9772" stroke-width="5" stroke-linecap="round"/>
+</svg>

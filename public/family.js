@@ -1,10 +1,11 @@
 import {currentAccessories} from './bubby-accessory-settings.js';
 import {mountRoomMascot} from './kids-mascot.js';
 import {mountRoomAnchors} from './room-anchors.js';
+import {mountLockerLife} from './locker-life.js';
+import {mountLockerRoutine} from './locker-routine.js';
 import {mountKidsModel} from './kids-mascot-3d.js';
 import {applyWardrobe} from './kids-wardrobe.js';
 import {renderWorkshopWardrobe} from './workshop-wardrobe.js';
-import {mountWorkshopProp} from './workshop-props.js';
 import {renderDiary} from './kids-diary.js';
 import {mountConversation, mountHomework, renderWorkshopAlbum} from './workshop-panels.js';
 
@@ -279,7 +280,7 @@ function childCompanion() {
   desktop?.setCompanionAccessories(equipped);
   mountKidsModel(document.querySelector('.kr-room-model'));
   const names = {talk:'Talk to BUBBY',notepad:'Homework help',wardrobe:'Wardrobe',album:'Achievement album',diary:'My diary',garden:'The Thirsty Garden',apps:'Demo apps and sites'};
-  let cleanup, cleanupRoom, cleanupAnchors, active, revision = 0, appFeedback;
+  let cleanup, cleanupAnchors, cleanupLife, cleanupRoutine, active, revision = 0, appFeedback;
   let tutorQueue = Promise.resolve();
   const tutorApi = action => {
     const response = tutorQueue.then(() => api(action));
@@ -444,17 +445,20 @@ function childCompanion() {
     if (open !== isOpen) desktop?.setDemoRoomOpen(open);
     if (open) {
       if (!isOpen) {
-        cleanupRoom = mountWorkshopProp(document.querySelector('.room-props'),'room');
         document.querySelector('.room-anchors').hidden = false;
-        cleanupAnchors = mountRoomAnchors(document.querySelector('.pet-area'),mascot);
+        cleanupAnchors = mountRoomAnchors(document.querySelector('.pet-area'),mascot,{wander:false});
+        cleanupLife = mountLockerLife(document.querySelector('.pet-area'));
+        cleanupRoutine = mountLockerRoutine(document.querySelector('.pet-area'),mascot);
       }
       show(name);
     } else {
       show(undefined,{focus:false});
-      cleanupRoom?.();
-      cleanupRoom = undefined;
       cleanupAnchors?.();
       cleanupAnchors = undefined;
+      cleanupRoutine?.();
+      cleanupRoutine = undefined;
+      cleanupLife?.();
+      cleanupLife = undefined;
       document.querySelector('.room-anchors').hidden = true;
       $('room-toggle').focus();
     }
@@ -464,6 +468,7 @@ function childCompanion() {
     const name = destination === 'talk' ? 'talk' : undefined;
     if ($('room').hidden || active !== name) room(true,name);
   });
+  room(true); // the locker is the whole app: start inside it
   $('room-back').onclick = () => {
     const previous = active;
     show(undefined,{focus:false});

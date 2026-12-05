@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#c0e7df"/>
+      <stop offset="1" stop-color="#f2f4cb"/>
+    </linearGradient>
+    <linearGradient id="grass" x2="0" y2="1">
+      <stop stop-color="#b9da86"/>
+      <stop offset="1" stop-color="#91bb70"/>
+    </linearGradient>
+    <g id="spruce">
+      <path d="M-2 0v-23h4V0" fill="#856d49"/>
+      <path d="M0-65 9-43H5l11 18H9l13 17h-44l13-17h-7l11-18h-4Z" fill="#548f75"/>
+      <path d="M0-65v57h-22l13-17h-7l11-18h-4Z" fill="#73a789"/>
+    </g>
+    <g id="daisy">
+      <path d="M0 0q-4-9-10-8 1 7 10 9m0-1q5-11 9-9 1 7-9 10m0-4v-17" fill="#6d9d64" stroke="#6d9d64" stroke-width="1.3"/>
+      <path d="M0-15c-11 4-10-8-3-7-6-7 6-10 7-2 7-4 13 4 5 8 6 6-6 10-8 3-5 5-9 1-1-2Z" fill="#fff5d4"/>
+      <circle cy="-18" r="3.5" fill="#dfab49"/>
+    </g>
+    <pattern id="tufts" width="114" height="63" patternUnits="userSpaceOnUse">
+      <path d="M12 37q-2-10-7-13m7 13q2-7 8-9m58 24q-1-9-6-12m6 12q3-7 7-8m-34-21q1-7 5-11" fill="none" stroke="#699f65" stroke-linecap="round" stroke-width="2" opacity=".39"/>
+    </pattern>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1200v520H0z"/>
+  <circle cx="959" cy="100" r="58" fill="#fff2b6"/>
+  <path fill="#fff8d4" opacity=".56" d="M703 145q11-21 34-14 14-19 37-5 18-1 26 10 13 2 11 10-50 13-108-1M1017 171q8-13 24-9 16-12 29 1 18 0 23 9-31 9-76-1"/>
+  <path fill="#9bcbb4" d="M0 303 256 215l107 37 139-84 101 64 110-55 78 67 154-115 68 78 60-47 127 73v287H0Z"/>
+  <path fill="#c4e4c9" d="m502 168-52 59 153 5zm443-39-47 62 115 16zm128 31-60 47 93-23z"/>
+  <path fill="#86bca0" d="M0 308q168-80 318-25t315-5q125-71 265-20t302-10v272H0Z"/>
+  <g opacity=".88">
+    <use href="#spruce" transform="translate(1106 288) scale(1.26)"/>
+    <use href="#spruce" transform="translate(1141 296) scale(1.6)"/>
+    <use href="#spruce" transform="translate(1181 300) scale(1.89)"/>
+    <use href="#spruce" transform="translate(1065 292) scale(.85)"/>
+    <use href="#spruce" transform="translate(673 274) scale(.62)"/>
+    <use href="#spruce" transform="translate(697 271) scale(.8)"/>
+  </g>
+  <path fill="#c7df97" d="M0 325q167-44 333-9t331-18q134-39 284-6t252-6v234H0Z"/>
+  <path fill="url(#grass)" d="M0 393q160-66 335-21t338-10q142-37 282-14t245-8v180H0Z"/>
+  <path fill="#a6cc80" d="M0 466q141-48 310-24t383-24q158-28 278-16t229-11v129H0Z"/>
+  <path fill="url(#tufts)" d="M0 399q176-32 336-15t343-10q117-5 239-2t282-14v162H0Z"/>
+  <g>
+    <use href="#daisy" transform="translate(654 475) scale(.8)"/>
+    <use href="#daisy" transform="translate(737 447) scale(.57)"/>
+    <use href="#daisy" transform="translate(1050 433) scale(.8)"/>
+    <use href="#daisy" transform="translate(1084 464)"/>
+    <use href="#daisy" transform="translate(1154 411) scale(.64)"/>
+    <use href="#daisy" transform="translate(994 504) scale(1.18)"/>
+    <use href="#daisy" transform="translate(559 501) scale(.7)"/>
+  </g>
+</svg>

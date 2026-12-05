@@ -1,0 +1,12 @@
+{
+  "id": "/",
+  "name": "Bubby Learning Studio",
+  "short_name": "Bubby",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fafaf3",
+  "theme_color": "#163e32",
+  "icons": [{"src": "/bubby.webp", "sizes": "361x405", "type": "image/webp"}]
+}

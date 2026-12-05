@@ -70,7 +70,9 @@ export function mountKidsModel(host) {
     normalize.add(model);
     pivot.add(normalize);
     const mixer = rigged ? new T.AnimationMixer(model) : undefined;
-    const motions = {walk:'Walk',sit:'Sit',lie:'Sleep',climb:'Run',hop:'Happy hop'};
+    const motions = {walk:'Walk',sit:'Sit',lie:'Sleep',climb:'Run',hop:'Happy hop',
+      think:'Thinking',look:'Look around',tilt:'Head tilt',cheer:'Celebrate',wave:'Wave',hold:'Idle',water:'Idle'};
+    const looping = new Set(['walk','climb','think','look','tilt','hold','water']);
     const actions = new Map(rigged ? animations.map(clip => {
       if (clip.name !== 'Walk' && clip.name !== 'Run') return [clip.name,mixer.clipAction(clip)];
       const inPlace = new T.AnimationClip(clip.name,clip.duration,clip.tracks.filter(track => track.name !== 'Root.position'));
@@ -140,7 +142,7 @@ export function mountKidsModel(host) {
         playing?.stop();
         playing = actions.get(motions[pose]);
         if (playing) {
-          const loop = ['walk','climb'].includes(pose);
+          const loop = looping.has(pose);
           playing.reset().setLoop(loop ? T.LoopRepeat : T.LoopOnce,loop ? Infinity : 1);
           playing.clampWhenFinished = !loop;
           playing.play();
@@ -153,9 +155,18 @@ export function mountKidsModel(host) {
       }
       if (still && !dirty && pivot.rotation.y === 0) return;
       const motion = host.parentElement?.dataset.motion;
-      const current = reactionYaw[motion] || (host.dataset.workshop ? -.12 : Math.sin(time / 1550) * .11);
+      // BUBBY turns towards whatever it walks to or works on in the locker
+      const facing = host.parentElement?.dataset.facing;
+      const current = facing ? (facing === 'left' ? -.95 : .95)
+        : reactionYaw[motion] || (host.dataset.workshop ? -.12 : Math.sin(time / 1550) * .11);
       if (host.dataset.workshop && !playing && !still && !dirty && Math.abs(current - pivot.rotation.y) < .002) return;
       if (playing && !still) mixer.update(delta);
+      if ((pose === 'hold' || pose === 'water') && !still) {
+        // arms forward to carry the tablet or the watering can
+        for (const [index,arm] of arms.entries()) if (arm) {
+          arm.rotateZ((index ? -1 : 1) * (.62 + (pose === 'water' ? Math.sin(time / 260) * .12 : Math.sin(time / 420) * .05)));
+        }
+      }
       if (pose === 'climb' && !still) {
         for (const [index,arm] of arms.entries()) if (arm) {
           arm.rotateZ((index ? -1 : 1) * (.8 + Math.sin(time / 110 + index * Math.PI) * .3));
