@@ -46,8 +46,9 @@ export function createServer({file=process.env.BUBBY_STATE_FILE??path.join(homed
       if(pathname==='/assets/BUBBY.glb')filename=path.join(root,'BUBBY.glb');
       else{
         const vendor=pathname.startsWith('/vendor/three/');
-        const base=vendor?path.join(root,'node_modules/three'):publicDir;
-        const rel=vendor?pathname.slice(14):pathname.slice(1)||'index.html';
+        const site=pathname==='/website'||pathname.startsWith('/website/');
+        const base=vendor?path.join(root,'node_modules/three'):site?path.join(root,'website'):publicDir;
+        const rel=vendor?pathname.slice(14):site?(pathname.slice(9)||'index.html'):pathname.slice(1)||'index.html';
         check(!/[\\:\x00]/.test(rel)&&!rel.split('/').includes('..'),'Invalid path');
         filename=path.resolve(base,rel);
         check(filename.startsWith(path.resolve(base)+path.sep),'Invalid path');

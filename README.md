@@ -15,6 +15,8 @@ The desktop app starts the local server and opens the studio and its always-on-t
 
 For the browser-only studio, use `npm start` and open [BUBBY](http://127.0.0.1:4173/).
 
+The marketing page is a static site at [website/index.html](website/index.html). With the server running, it is also at [http://127.0.0.1:4173/website/](http://127.0.0.1:4173/website/).
+
 ## Demo walkthrough
 
 1. Open the learner profile. Try **5–7** and ask “What is 7 minus 3?” to launch a guided game. Try **8–12** and ask for a homework hint.

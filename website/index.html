@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bubby · A quiet companion for learning at home</title>
+  <meta name="description" content="Bubby is a local learning and family-supervision prototype for ages 5 to 12, with a studio companion, guided practice, and a parent dashboard.">
+  <meta name="theme-color" content="#fafaf3">
+  <link rel="icon" href="bubby.webp">
+  <!--
+    Restyled for Bubby from team references:
+    nav and feature cards — https://21st.dev/
+    split hero — https://buildwithtaste.com/
+    hover and press — https://bencho.dev/
+    check draw — https://animate-ui.com/docs/primitives/base-ui/checkbox
+    soft reveal — https://reactbits.dev/ and https://www.landing.love/
+    card spacing — https://viewportui.com/
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="bar">
+    <div class="wrap bar-row">
+      <a class="brand" href="#top">
+        <img src="bubby.webp" alt="" width="36" height="40">
+        <span class="word">bubby<span>.</span></span>
+      </a>
+      <nav class="links" aria-label="On this page">
+        <a href="#studio">Studio</a>
+        <a href="#ages">Ages</a>
+        <a href="#family">Family</a>
+        <a href="#session">Session</a>
+      </nav>
+      <a class="button primary" data-studio href="../public/index.html">Open the studio</a>
+      <details class="drawer">
+        <summary aria-label="Open menu"><span></span><span></span></summary>
+        <nav aria-label="On this page">
+          <a href="#studio">Studio</a>
+          <a href="#ages">Ages</a>
+          <a href="#family">Family</a>
+          <a href="#session">Session</a>
+          <a class="button primary" data-studio href="../public/index.html">Open the studio</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="content">
+    <div class="wrap" id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">
+            <svg class="star" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.15 9.74 5.5l4.62.42-3.52 3.05 1.08 4.52L8 11.15 4.08 13.5l1.08-4.52L1.64 5.92l4.62-.42L8 1.15z"/></svg>
+            Local prototype · Ages 5 to 12
+          </p>
+          <h1>A quiet companion for learning at home.</h1>
+          <p class="lede">Bubby is a local learning and family-supervision prototype. Children practice in a studio with a 3D companion. Parents keep device rules, time budgets, and a supervised browser on the same computer.</p>
+          <div class="actions">
+            <a class="button primary" data-studio href="../public/index.html">Open the studio</a>
+            <a class="button" href="#session">See a session</a>
+          </div>
+        </div>
+        <figure class="stage">
+          <img src="bubby.webp" alt="Bubby, a mint plush companion wearing a gold star">
+          <figcaption>Bubby stays with the learning studio.</figcaption>
+        </figure>
+      </section>
+
+      <ul class="facts" aria-label="What this prototype includes">
+        <li><a href="#ages"><strong>Ages 5 to 7</strong><span>Guided garden games</span></a></li>
+        <li><a href="#ages"><strong>Ages 8 to 12</strong><span>Homework hints</span></a></li>
+        <li><a href="#family"><strong>Parents</strong><span>Rules, budgets, browser</span></a></li>
+      </ul>
+
+      <section class="block reveal">
+        <div class="intro" id="studio">
+          <p class="eyebrow">Learning studio</p>
+          <h2>A meadow, a companion, and the day’s practice.</h2>
+          <p>The studio is the home of the prototype. A learner profile chooses an age band. Questions stay on this machine.</p>
+        </div>
+        <div class="cards cards-3">
+          <article class="card">
+            <div class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 16.5c1.2-2.8 3.4-4 7-4s5.8 1.2 7 4"/><circle cx="12" cy="8" r="2.4"/><path d="M4 19.5h16"/></svg>
+            </div>
+            <h3>Ask Bubby</h3>
+            <p>Type a question, or hold to talk when this device can recognize speech on its own. Lessons use local logic. Chat and microphone audio are never saved.</p>
+          </article>
+          <article class="card">
+            <div class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="4" y="5" width="7" height="7" rx="2"/><rect x="13" y="5" width="7" height="7" rx="2"/><rect x="4" y="14" width="7" height="5" rx="2"/><rect x="13" y="14" width="7" height="5" rx="2"/></svg>
+            </div>
+            <h3>Activity corner</h3>
+            <p>The studio home shows three activities. Activities opens the full set: garden games for ages 5 to 7, and arithmetic practice for ages 8 to 12.</p>
+          </article>
+          <article class="card">
+            <div class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M6 7h12M6 12h12M6 17h7"/></svg>
+            </div>
+            <h3>Progress</h3>
+            <p>My progress keeps a practice journal of daily totals: topic, outcome, count, and date. From there, a learner can request more time.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="block reveal">
+        <div class="intro" id="ages">
+          <p class="eyebrow">Two age bands</p>
+          <h2>The same studio, different practice.</h2>
+          <p>The profile switches the activity corner. A question can open the matching game or hint.</p>
+        </div>
+        <div class="cards cards-2">
+          <article class="card age">
+            <p class="kicker">Ages 5 to 7</p>
+            <h3>Guided games</h3>
+            <p>Ask “What is 7 minus 3?” and a guided game opens. Each game is a short garden activity.</p>
+            <ul>
+              <li>Count the garden</li>
+              <li>Color baskets</li>
+              <li>Star trail</li>
+              <li>Grow a garden</li>
+              <li>Berry picnic</li>
+              <li>Find a pair</li>
+            </ul>
+          </article>
+          <article class="card age">
+            <p class="kicker">Ages 8 to 12</p>
+            <h3>Homework hints</h3>
+            <p>Ask for a homework hint. A hint shows a method, then the learner checks an answer. The practice total is saved. The question is not.</p>
+            <ul>
+              <li>Addition</li>
+              <li>Subtraction</li>
+              <li>Multiplication</li>
+              <li>Division</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="block reveal">
+        <div class="intro" id="family">
+          <p class="eyebrow">Parent dashboard</p>
+          <h2>Rules for the devices in this demo.</h2>
+          <p>The dashboard lists a Windows PC and an Android tablet. Choose one, then edit its rules or open device controls.</p>
+        </div>
+        <div class="cards cards-3">
+          <article class="card">
+            <h3>Device rules</h3>
+            <p>Set daily entertainment minutes, when downtime starts and ends, which entertainment apps and sites are selected, and which school sites stay allowed.</p>
+          </article>
+          <article class="card">
+            <h3>Time budgets</h3>
+            <p>Leave BUBBY Demo Game in the entertainment apps, set a short budget, and launch it from the tray or use Simulate usage. When the minutes are gone, the running game closes and a later launch stays blocked until a parent changes the limit or grants more time.</p>
+          </article>
+          <article class="card">
+            <h3>Supervised browser</h3>
+            <p>Open it from the BUBBY tray. Add an entertainment site and an always-allowed school site, then open both. A rule change applies to this browser and to the demo game.</p>
+          </article>
+        </div>
+        <aside class="note">
+          <p>Pairing and device status here are simulated. Verified Windows rules cover the demo game and Bubby’s browser. Account-wide Windows enforcement, a managed Android deployment, and iPhone support are outside this demo. iPhone support is planned.</p>
+        </aside>
+      </section>
+
+      <section class="block reveal">
+        <div class="intro" id="device">
+          <p class="eyebrow">On this computer</p>
+          <h2>What the demo keeps, and what it leaves out.</h2>
+        </div>
+        <div class="split">
+          <ul class="kept">
+            <li>
+              <svg class="tick" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.2" y="1.2" width="17.6" height="17.6" rx="6"/><path class="mark" d="M5.4 10.2 8.3 13.1 14.6 6.7"/></svg>
+              <span>The server binds to loopback. Demo state stays in a local file.</span>
+            </li>
+            <li>
+              <svg class="tick" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.2" y="1.2" width="17.6" height="17.6" rx="6"/><path class="mark" d="M5.4 10.2 8.3 13.1 14.6 6.7"/></svg>
+              <span>That file stores learning summaries, settings, and device activity.</span>
+            </li>
+            <li>
+              <svg class="tick" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.2" y="1.2" width="17.6" height="17.6" rx="6"/><path class="mark" d="M5.4 10.2 8.3 13.1 14.6 6.7"/></svg>
+              <span>Tutor requests and microphone audio are excluded.</span>
+            </li>
+            <li>
+              <svg class="tick" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.2" y="1.2" width="17.6" height="17.6" rx="6"/><path class="mark" d="M5.4 10.2 8.3 13.1 14.6 6.7"/></svg>
+              <span>Voice input depends on on-device speech recognition.</span>
+            </li>
+          </ul>
+          <article class="card run">
+            <h3>Open it here</h3>
+            <pre><code>npm ci
+npm start</code></pre>
+            <p>The studio is at 127.0.0.1:4173. <code>npm run desktop</code> starts the same server, the studio, and an always-on-top companion. Ctrl+Shift+B shows or hides the companion.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="block reveal">
+        <div class="intro" id="session">
+          <p class="eyebrow">A short session</p>
+          <h2>Four steps from the demo walkthrough.</h2>
+        </div>
+        <ol class="steps">
+          <li class="card">
+            <span>1</span>
+            <h3>Choose a profile</h3>
+            <p>Try ages 5 to 7 and ask “What is 7 minus 3?” Try ages 8 to 12 and ask for a homework hint.</p>
+          </li>
+          <li class="card">
+            <span>2</span>
+            <h3>Edit Windows rules</h3>
+            <p>Open the parent dashboard, choose Windows PC, and edit its rules. Leave BUBBY Demo Game in the entertainment apps.</p>
+          </li>
+          <li class="card">
+            <span>3</span>
+            <h3>Spend the budget</h3>
+            <p>Launch the game from the tray, or use Simulate usage. The running game closes, and a later launch is blocked until the limit changes.</p>
+          </li>
+          <li class="card">
+            <span>4</span>
+            <h3>Grant more time</h3>
+            <p>Request or grant an extension from Device controls. The parent can see the grant under Minutes granted.</p>
+          </li>
+        </ol>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <div>
+        <a class="brand" href="#top">
+          <img src="bubby.webp" alt="" width="36" height="40">
+          <span class="word">bubby<span>.</span></span>
+        </a>
+        <p>A local learning and family-supervision prototype for ages 5 to 12.</p>
+      </div>
+      <a class="button primary" data-studio href="../public/index.html">Open the studio</a>
+    </div>
+  </footer>
+  <script src="site.js"></script>
+</body>
+</html>

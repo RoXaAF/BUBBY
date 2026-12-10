@@ -64,6 +64,11 @@ test('HTTP contract, isolation, offline acknowledgement, grants and private aggr
     assert.equal((await fetch(base+route,{method:'HEAD'})).status,200);
   }
   assert.equal((await fetch(base+'/backend/model.mjs')).status,404);
+  const page=await fetch(base+'/website/');
+  assert.equal(page.status,200);
+  assert.match(await page.text(),/quiet companion/);
+  assert.equal((await fetch(base+'/website/bubby.webp')).status,200);
+  assert.equal((await fetch(base+'/website/%2e%2e%2fserver.mjs')).status,400);
 });
 
 test('overnight downtime boundaries and next-day budget',()=>{
